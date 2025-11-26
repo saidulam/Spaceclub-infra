@@ -9,7 +9,7 @@ parameters:
 
 variables:
   - name: AzureSubscription
-    value: "AccentureProductionSubscription"
+    value: "SpaceclubProductionSubscription"
   - name: k8s_rg
     value: "az-ukw-rg-yscqp"
   - name: k8s_cluster

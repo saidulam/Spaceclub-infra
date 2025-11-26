@@ -210,7 +210,7 @@ resource "azurerm_network_security_rule" "nsg_egress_allow_vnet" {
   network_security_group_name = azurerm_network_security_group.nsg.name
 }
 
-# Required by Accenture
+# Required by Spaceclub
 resource "azurerm_network_security_rule" "nsg_egress_deny_all" {
   name                        = "DenyAllOutBound"
   priority                    = 4096

@@ -3,7 +3,7 @@ trigger: none
 pool: "Integration-UK-ACN"
 
 variables:
-  - group: "Accenture-Integration-Infrastructure"
+  - group: "Spaceclub-Integration-Infrastructure"
   - name: "Drop"
     value: "$false"
 

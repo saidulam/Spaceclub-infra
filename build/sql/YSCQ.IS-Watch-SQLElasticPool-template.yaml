@@ -16,4 +16,4 @@ steps:
         -PrecentageToAlert 95
         -environmentName $(k8s_env)
         -SendgridToken $(smtp_password)
-        -email "ysc-q-monitoring@devbridge.com", "YSCQEngineering@accenture.com"
+        -email "ysc-q-monitoring@devbridge.com", "YSCQEngineering@Spaceclub.com"

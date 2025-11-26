@@ -171,7 +171,7 @@ resource "azurerm_storage_account" "strg" {
     cors_rule {
       allowed_headers    = ["*"]
       allowed_methods    = ["GET", "HEAD", "OPTIONS"]
-      allowed_origins    = ["https://yscqi.b2clogin.com", "https://int-yscq.dev.accenture.com", "https://login.microsoftonline.com"]
+      allowed_origins    = ["https://yscqi.b2clogin.com", "https://int-yscq.dev.Spaceclub.com", "https://login.microsoftonline.com"]
       exposed_headers    = ["*"]
       max_age_in_seconds = 200
     }

@@ -3,7 +3,7 @@ trigger: none
 pool: "Production-UK-ACN"
 
 variables:
-  - group: Accenture-Staging-Infrastructure
+  - group: Spaceclub-Staging-Infrastructure
 
 steps:
   - template: YSCQ.IS-Set-SQLServerDatabaseVaRules-template.yaml

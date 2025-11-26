@@ -29,11 +29,11 @@ parameters:
     displayName: "Recipient Emails"
     type: object
     default:
-      - rimas.luksys@accenture.com
-      - edita.maciene@accenture.com
-      - kirti.c.agarwal@accenture.com
-      - venkatesh.dasamsetti@accenture.com
-      - s.gauthami.deevena@accenture.com
+      - rimas.luksys@Spaceclub.com
+      - edita.maciene@Spaceclub.com
+      - kirti.c.agarwal@Spaceclub.com
+      - venkatesh.dasamsetti@Spaceclub.com
+      - s.gauthami.deevena@Spaceclub.com
 
 stages:
   - stage: Extract
@@ -45,7 +45,7 @@ stages:
           name: "Integration-UK-ACN"
           demands: "sqlpackage"
         variables:
-          - group: Accenture-Integration-Infrastructure
+          - group: Spaceclub-Integration-Infrastructure
         steps:
           - template: YSCQ.IS-Calculate-DB-Diff-Extract-template.yaml
             parameters:
@@ -62,7 +62,7 @@ stages:
           name: "Integration-UK-ACN"
           demands: "sqlpackage"
         variables:
-          - group: Accenture-Integration-Infrastructure
+          - group: Spaceclub-Integration-Infrastructure
         steps:
           - template: YSCQ.IS-Calculate-DB-Diff-Extract-template.yaml
             parameters:
@@ -79,7 +79,7 @@ stages:
           name: "Production-UK-ACN"
           demands: "sqlpackage"
         variables:
-          - group: Accenture-Staging-Infrastructure
+          - group: Spaceclub-Staging-Infrastructure
         steps:
           - template: YSCQ.IS-Calculate-DB-Diff-Extract-template.yaml
             parameters:
@@ -96,7 +96,7 @@ stages:
           name: "Production-UK-ACN"
           demands: "sqlpackage"
         variables:
-          - group: Accenture-Staging-Infrastructure
+          - group: Spaceclub-Staging-Infrastructure
         steps:
           - template: YSCQ.IS-Calculate-DB-Diff-Extract-template.yaml
             parameters:
@@ -113,7 +113,7 @@ stages:
           name: "Production-UK-ACN"
           demands: "sqlpackage"
         variables:
-          - group: Accenture-Production-Infrastructure
+          - group: Spaceclub-Production-Infrastructure
         steps:
           - template: YSCQ.IS-Calculate-DB-Diff-Extract-template.yaml
             parameters:
@@ -130,7 +130,7 @@ stages:
           name: "Production-UK-ACN"
           demands: "sqlpackage"
         variables:
-          - group: Accenture-Production-Infrastructure
+          - group: Spaceclub-Production-Infrastructure
         steps:
           - template: YSCQ.IS-Calculate-DB-Diff-Extract-template.yaml
             parameters:
@@ -150,7 +150,7 @@ stages:
           name: "Production-UK-ACN"
           demands: "sqlpackage"
         variables:
-          - group: Accenture-Staging-Infrastructure
+          - group: Spaceclub-Staging-Infrastructure
         steps:
           - download: current
             artifact: "${{ parameters.source }}.catalog"

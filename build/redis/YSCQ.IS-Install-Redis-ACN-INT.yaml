@@ -3,9 +3,9 @@ trigger: none
 pool: "Integration-UK-ACN"
 
 variables:
-  - group: Accenture-Integration-Infrastructure
+  - group: Spaceclub-Integration-Infrastructure
   - name: AzureSubscription
-    value: "AccentureDevelopmentSubscription"
+    value: "SpaceclubDevelopmentSubscription"
   - name: k8s_rg
     value: "az-uks-rg-yscqi"
   - name: k8s_cluster

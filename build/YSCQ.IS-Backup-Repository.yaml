@@ -6,7 +6,7 @@ pool:
 variables:
   - group: Global
   - name: az_subscription
-    value: AccentureProductionSubscription
+    value: SpaceclubProductionSubscription
   - name: az_storage
     value: acnyscazukstfstatep
 

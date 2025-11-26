@@ -52,7 +52,7 @@ Add-DnsClientNrptRule -Namespace ".privatelink.australiaeast.azmk8s.io" -NameSer
 Add-DnsClientNrptRule -Namespace ".privatelink.database.windows.net" -NameServers "168.63.129.16"
 Add-DnsClientNrptRule -Namespace ".privatelink.vaultcore.azure.net" -NameServers "168.63.129.16"
 
-# Security improvements (required by Accenture):
+# Security improvements (required by Spaceclub):
 # - Automatic steps:
 New-LocalGroup -Name "wuc.siem.log"
 New-LocalGroup -Name "wuc.siem.logs"
@@ -81,7 +81,7 @@ reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v NoCo
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v DontDisplayLastUserName /t REG_DWORD /d 1 /f
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v MSAOptional /t REG_DWORD /d 1 /f
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v LegalNoticeCaption /t REG_SZ /d "Company Security Advisory Warning" /f
-reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v LegalNoticeText /t REG_SZ /d "This system is the property of Accenture, and is to be used in accordance with applicable Accenture Policies. Unauthorized access or activity is a violation of Accenture Policies and may be a violation of law. Use of this system constitutes consent to monitoring or unauthorized use, in accordance with Accenture Policies, local laws, and regulations. Unauthorized use may result in penalties including, but not limited to, reprimand, dismissal, financial penalties and legal action." /f
+reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v LegalNoticeText /t REG_SZ /d "This system is the property of Spaceclub, and is to be used in accordance with applicable Spaceclub Policies. Unauthorized access or activity is a violation of Spaceclub Policies and may be a violation of law. Use of this system constitutes consent to monitoring or unauthorized use, in accordance with Spaceclub Policies, local laws, and regulations. Unauthorized use may result in penalties including, but not limited to, reprimand, dismissal, financial penalties and legal action." /f
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit" /v ProcessCreationIncludeCmdLine_Enabled /t REG_DWORD /d 0 /f
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\CredSSP\Parameters" /v AllowEncryptionOracle /t REG_DWORD /d 0 /f
 reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer" /v NoDriveTypeAutoRun /t REG_DWORD /d 255 /f
@@ -140,10 +140,10 @@ net accounts /lockoutthreshold:6
 net accounts /lockoutwindow:30
 wmic useraccount where 'Name="Guest"' rename '!NoUseGuest!'
 # - Manual steps:
-#   Install Microsoft Defender for Endpoint (https://in.accenture.com/protectingaccenture/is-to-operations/compliance/security-tools-not-installed-and-working/mde-windows-installation/)
-#   Install Tanium Client (https://ts.accenture.com/:f:/r/sites/SOCTools-TaniumforServers/Shared%20Documents/End%20User%20Documentation%20SRV/Tanium%20for%20Server%20Files)
-#   Install Qualys Agent (https://ts.accenture.com/sites/Information_Security2/Protecting%20Accenture/Shared%20Documents/Forms/AllItems.aspx?FolderCTID=0x0120000711558DC39CB848804EDD2E969DA2ED&id=%2Fsites%2FInformation_Security2%2FProtecting%20Accenture%2FShared%20Documents%2FISTO%20Operations%2FCompliance%20Support%20Site%2FTools%2FQualys)
-#   Install Splunk Universal Forwarder (https://ts.accenture.com/:w:/s/SplunkSIEM/EQrRjLV6Xk5NiHLWCwqUt0oBiUQ45bD1KVh69UbBuBQ6VQ?e=24WdwN)
+#   Install Microsoft Defender for Endpoint (https://in.Spaceclub.com/protectingSpaceclub/is-to-operations/compliance/security-tools-not-installed-and-working/mde-windows-installation/)
+#   Install Tanium Client (https://ts.Spaceclub.com/:f:/r/sites/SOCTools-TaniumforServers/Shared%20Documents/End%20User%20Documentation%20SRV/Tanium%20for%20Server%20Files)
+#   Install Qualys Agent (https://ts.Spaceclub.com/sites/Information_Security2/Protecting%20Spaceclub/Shared%20Documents/Forms/AllItems.aspx?FolderCTID=0x0120000711558DC39CB848804EDD2E969DA2ED&id=%2Fsites%2FInformation_Security2%2FProtecting%20Spaceclub%2FShared%20Documents%2FISTO%20Operations%2FCompliance%20Support%20Site%2FTools%2FQualys)
+#   Install Splunk Universal Forwarder (https://ts.Spaceclub.com/:w:/s/SplunkSIEM/EQrRjLV6Xk5NiHLWCwqUt0oBiUQ45bD1KVh69UbBuBQ6VQ?e=24WdwN)
 #
 #   Local Security Policy: "Security Settings\Local Policies\User Rights Assignment\Access this computer from the network" = [Authenticated Users]
 #   Local Security Policy: "Security Settings\Local Policies\User Rights Assignment\Allow log on locally" = [Administrators]

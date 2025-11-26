@@ -6,5 +6,5 @@ locals {
   mgt_subnet         = local.subnets[2]
   vpn_subnet         = local.subnets[3]
   rs_subnet          = local.subnets[4] # Reserved
-  sendgrid_ip_ranges = ["0.0.0.0/1", "128.0.0.0/1"] # Temporary workaround for ISD (till we'll be whitelisted to use Accenture SMTP Gateways)
+  sendgrid_ip_ranges = ["0.0.0.0/1", "128.0.0.0/1"] # Temporary workaround for ISD (till we'll be whitelisted to use Spaceclub SMTP Gateways)
 }

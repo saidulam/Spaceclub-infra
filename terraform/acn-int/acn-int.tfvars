@@ -2,7 +2,7 @@
 env    = "int"
 suffix = "yscqi"
 
-# Accenture resources
+# Spaceclub resources
 acn_vnet_rg   = "rg273749npduksvnet"
 acn_vnet_name = "CNS-AZU-273749-UKS-NPD"
 acn_vms = {
@@ -34,16 +34,16 @@ eu_vnet_address_space = "172.24.0.0/21"
 eu_dr_vnet_address_space = "172.24.32.0/21"
 
 # FrontDoor variables
-fd_int_url           = "int-yscq.dev.accenture.com"
+fd_int_url           = "int-yscq.dev.Spaceclub.com"
 fd_int_tls_cert_name = "yscq-tls"
 fd_int_pls1          = "pls-az-uks-aks-yscqi"
 fd_int_whitelist_cors = [
   "https://yscqtest.b2clogin.com",
   "https://yscqi.b2clogin.com",
   "https://login.microsoftonline.com",
-  "https://int-yscq.dev.accenture.com"
+  "https://int-yscq.dev.Spaceclub.com"
 ]
-fd_qa_url            = "qa-yscq.dev.accenture.com"
+fd_qa_url            = "qa-yscq.dev.Spaceclub.com"
 fd_qa_tls_cert_name  = "yscq-tls"
 fd_qa_key_vault_rg   = "az-uks-rg-yscqq"
 fd_qa_key_vault_name = "acn-ysc-az-uks-vlt-q"
@@ -53,7 +53,7 @@ fd_qa_content_blob   = "acnyscazukscontentq"
 fd_qa_whitelist_cors = [
   "https://yscqq.b2clogin.com",
   "https://login.microsoftonline.com",
-  "https://qa-yscq.dev.accenture.com"
+  "https://qa-yscq.dev.Spaceclub.com"
 ]
 
 tags = {

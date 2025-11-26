@@ -19,7 +19,7 @@ metadata:
 spec:
   ingressClassName: nginx-qa
   rules:
-    - host: qa-yscq.dev.accenture.com
+    - host: qa-yscq.dev.Spaceclub.com
       http: &http_rules
         paths:
           - path: /()(.*)
@@ -79,7 +79,7 @@ metadata:
 spec:
   ingressClassName: nginx-qa-internal
   rules:
-    - host: qa-yscq.dev.accenture.com
+    - host: qa-yscq.dev.Spaceclub.com
       http: &http_rules
         paths:
           - path: /()(.*)

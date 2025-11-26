@@ -3,7 +3,7 @@ trigger: none
 pool: "Production-UK-ACN"
 
 variables:
-  - group: Accenture-Production-Infrastructure
+  - group: Spaceclub-Production-Infrastructure
   - name: "Drop"
     value: "$false"
 

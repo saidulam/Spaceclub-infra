@@ -10,7 +10,7 @@ resource "azurerm_monitor_action_group" "group" {
 
   email_receiver {
     name          = "Engineering team"
-    email_address = "YSCQEngineering@accenture.com"
+    email_address = "YSCQEngineering@Spaceclub.com"
   }
   tags = var.tags
   lifecycle {

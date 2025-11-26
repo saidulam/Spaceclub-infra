@@ -2,7 +2,7 @@
 env    = "prd"
 suffix = "yscqp"
 
-# Accenture resources
+# Spaceclub resources
 acn_vnet_rg   = "rg273749prduksvnet"
 acn_vnet_name = "CNS-AZU-273749-UKS-PRD"
 acn_vms = {
@@ -55,7 +55,7 @@ df_snowflake_user      = "YSCQ_PRD"
 df_snowflake_role      = "YSCQ_PRD_ADMIN"
 
 # FrontDoor variables
-fd_stg_url            = "stg-yscq.dev.accenture.com"
+fd_stg_url            = "stg-yscq.dev.Spaceclub.com"
 fd_stg_tls_cert_name  = "yscq-tls"
 fd_stg_key_vault_rg   = "az-uks-rg-yscqs"
 fd_stg_key_vault_name = "acn-ysc-az-uks-vlt-s"
@@ -65,7 +65,7 @@ fd_stg_content_rg     = "az-uks-rg-yscqs"
 fd_stg_content_blob   = "acnyscazukscontents"
 fd_stg_whitelist_cors = [
   "https://yscqs.b2clogin.com",
-  "https://stg-yscq.dev.accenture.com"
+  "https://stg-yscq.dev.Spaceclub.com"
 ]
 fd_prd_url            = "q.ysc.com"
 fd_prd_tls_cert_name  = "yscq-tls"

@@ -2,7 +2,7 @@
 env    = "stg"
 suffix = "yscqs"
 
-# Accenture resources
+# Spaceclub resources
 acn_vnet_rg   = "rg273749prduksvnet"
 acn_vnet_name = "CNS-AZU-273749-UKS-PRD"
 acn_vms = {

@@ -1,0 +1,11 @@
+name: YSCQ.IS-Remove-SQLOrphanedRoles-ACN-QA
+trigger: none
+pool: "Integration-UK-ACN"
+
+variables:
+  - group: "Accenture-QA-Infrastructure"
+  - name: "Drop"
+    value: "$false"
+
+steps:
+  - template: YSCQ.IS-Remove-SQLOrphanedRoles-template.yaml

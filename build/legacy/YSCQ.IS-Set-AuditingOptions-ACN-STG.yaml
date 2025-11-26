@@ -1,0 +1,56 @@
+name: YSCQ.IS-Set-AuditingOptions-ACN-STG
+trigger: none
+pool: "Production-UK-ACN"
+
+variables:
+  - group: Accenture-Staging-Infrastructure
+
+steps:
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-uks-rg-yscqs"
+      SqlServerName: "acn-ysc-az-uks-sql01-s"
+      LogAnalyticsName: "az-uks-la-yscqs"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqs"
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-ukw-rg-yscqs"
+      SqlServerName: "acn-ysc-az-ukw-sql01-s"
+      LogAnalyticsName: "az-uks-la-yscqs"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqs"
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-euw-rg-yscqs"
+      SqlServerName: "acn-ysc-az-euw-sql01-s"
+      LogAnalyticsName: "az-uks-la-yscqs"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqs"
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-eun-rg-yscqs"
+      SqlServerName: "acn-ysc-az-eun-sql01-s"
+      LogAnalyticsName: "az-uks-la-yscqs"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqs"
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-use-rg-yscqs"
+      SqlServerName: "acn-ysc-az-use-sql01-s"
+      LogAnalyticsName: "az-uks-la-yscqs"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqs"
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-usc-rg-yscqs"
+      SqlServerName: "acn-ysc-az-usc-sql01-s"
+      LogAnalyticsName: "az-uks-la-yscqs"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqs"
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-aue-rg-yscqs"
+      SqlServerName: "acn-ysc-az-aue-sql01-s"
+      LogAnalyticsName: "az-uks-la-yscqs"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqs"
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-aus-rg-yscqs"
+      SqlServerName: "acn-ysc-az-aus-sql01-s"
+      LogAnalyticsName: "az-uks-la-yscqs"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqs"

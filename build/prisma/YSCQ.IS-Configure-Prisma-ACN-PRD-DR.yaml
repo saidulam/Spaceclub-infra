@@ -1,0 +1,14 @@
+name: YSCQ.IS-Configure-Prisma-ACN-PRD-DR
+trigger: none
+pool: "Production-UK-ACN"
+
+variables:
+  - name: AzureSubscription
+    value: "AccentureProductionSubscription"
+  - name: k8s_rg
+    value: "az-ukw-rg-yscqp"
+  - name: k8s_cluster
+    value: "az-ukw-aks-yscqp"
+
+steps:
+  - template: YSCQ.IS-Configure-Prisma-template.yaml

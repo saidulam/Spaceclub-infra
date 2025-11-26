@@ -1,0 +1,19 @@
+name: YSCQ.IS-Install-Redis-ACN-STG
+trigger: none
+pool: "Production-UK-ACN"
+
+variables:
+  - group: Accenture-Staging-Infrastructure
+  - name: AzureSubscription
+    value: "AccentureProductionSubscription"
+  - name: k8s_rg
+    value: "az-uks-rg-yscqs"
+  - name: k8s_cluster
+    value: "az-uks-aks-yscqs"
+  - name: k8s_namespace
+    value: "yscq-staging"
+  - name: env_name
+    value: "acn-stg"
+
+steps:
+  - template: YSCQ.IS-Install-Redis-template.yaml

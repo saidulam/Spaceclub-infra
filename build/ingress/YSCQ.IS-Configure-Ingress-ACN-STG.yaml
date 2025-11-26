@@ -1,0 +1,18 @@
+name: YSCQ.IS-Configure-Ingress-ACN-STG
+trigger: none
+pool: "Production-UK-ACN"
+
+variables:
+  - name: AzureSubscription
+    value: "AccentureProductionSubscription"
+  - name: k8s_rg
+    value: "az-uks-rg-yscqs"
+  - name: k8s_cluster
+    value: "az-uks-aks-yscqs"
+  - name: namespace
+    value: "yscq-staging"
+  - name: manifest_file
+    value: "k8s/acn-stg-ingress.yml"
+
+steps:
+  - template: YSCQ.IS-Configure-Ingress-template.yaml

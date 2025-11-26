@@ -1,0 +1,23 @@
+name: YSCQ.IS-Configure-SSL-ACN-STG
+trigger: none
+pool: "Production-UK-ACN"
+
+variables:
+  - group: Accenture-Staging-Infrastructure
+  - name: AzureSubscription
+    value: "AccentureProductionSubscription"
+  - name: k8s_rg
+    value: "az-uks-rg-yscqs"
+  - name: k8s_cluster
+    value: "az-uks-aks-yscqs"
+  - name: ssl_public
+    value: "acn-dev-yscq.crt"
+  - name: ssl_private
+    value: "acn-dev-yscq.key"
+  - name: ssl_pfx
+    value: "acn-dev-yscq.pfx"
+  - name: ssl_name
+    value: "yscq-tls"
+
+steps:
+  - template: YSCQ.IS-Configure-SSL-template.yaml

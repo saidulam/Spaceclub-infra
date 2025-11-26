@@ -1,0 +1,70 @@
+parameters:
+  - name: SourceDacpac
+    type: string
+  - name: TargetDacpac
+    type: string
+  - name: DatabaseName
+    type: string
+  - name: OutputPath
+    type: string
+
+steps:
+  - task: CmdLine@1
+    name: "Generate${{ parameters.DatabaseName }}ReportXML"
+    displayName: "Compare Dacpac Files (XML)"
+    inputs:
+      filename: 'C:\Program Files\Microsoft SQL Server\160\DAC\bin\SqlPackage.exe'
+      arguments: >-
+        /Action:DeployReport
+        /SourceFile:"${{ parameters.SourceDacpac }}"
+        /TargetFile:"${{ parameters.TargetDacpac }}"
+        /TargetDatabaseName:"${{ parameters.DatabaseName }}"
+        /OutputPath:"${{ parameters.OutputPath }}.xml"
+        /p:ExcludeObjectTypes="Users;Logins;RoleMembership"
+        /p:IgnoreColumnOrder=True
+        /p:GenerateSmartDefaults=True
+        /p:CommentOutSetVarDeclarations=True
+        /p:DropObjectsNotInSource=True
+        /p:IgnoreTableOptions=True
+        /p:ScriptNewConstraintValidation=False
+        /p:ScriptRefreshModule=False
+        /p:ScriptDatabaseOptions=False
+        /p:IgnorePermissions=True
+        /p:BlockOnPossibleDataLoss=False
+        /p:AdditionalDeploymentContributors="AgileSqlClub.DeploymentFilterContributor"
+        /p:AdditionalDeploymentContributorArguments="SqlPackageFilter0=IgnoreType(.*Index);SqlPackageFilter1=IgnoreType(.*Constraint);SqlPackageFilter2=IgnoreName(.*History)"
+
+  - task: PowerShell@2
+    name: "Format${{ parameters.DatabaseName }}ReportXML"
+    displayName: "Format XML Report"
+    inputs:
+      targetType: "inline"
+      pwsh: true
+      script: |
+        $xml = [xml](Get-Content "${{ parameters.OutputPath }}.xml")
+        $xml.Save("${{ parameters.OutputPath }}.xml")
+
+  - task: CmdLine@1
+    name: "Generate${{ parameters.DatabaseName }}ReportSQL"
+    displayName: "Compare Dacpac Files (SQL)"
+    inputs:
+      filename: 'C:\Program Files\Microsoft SQL Server\160\DAC\bin\SqlPackage.exe'
+      arguments: >-
+        /Action:Script
+        /SourceFile:"${{ parameters.SourceDacpac }}"
+        /TargetFile:"${{ parameters.TargetDacpac }}"
+        /TargetDatabaseName:"${{ parameters.DatabaseName }}"
+        /OutputPath:"${{ parameters.OutputPath }}.sql"
+        /p:ExcludeObjectTypes="Users;Logins;RoleMembership"
+        /p:IgnoreColumnOrder=True
+        /p:GenerateSmartDefaults=True
+        /p:CommentOutSetVarDeclarations=True
+        /p:DropObjectsNotInSource=False
+        /p:IgnoreTableOptions=True
+        /p:ScriptNewConstraintValidation=False
+        /p:ScriptRefreshModule=False
+        /p:ScriptDatabaseOptions=False
+        /p:IgnorePermissions=True
+        /p:BlockOnPossibleDataLoss=False
+        /p:AdditionalDeploymentContributors="AgileSqlClub.DeploymentFilterContributor"
+        /p:AdditionalDeploymentContributorArguments="SqlPackageFilter0=IgnoreType(.*Index);SqlPackageFilter1=IgnoreType(.*Constraint);SqlPackageFilter2=IgnoreName(.*History)"

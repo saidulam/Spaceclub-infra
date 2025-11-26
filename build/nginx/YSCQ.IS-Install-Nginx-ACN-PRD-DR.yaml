@@ -1,0 +1,29 @@
+name: YSCQ.IS-Install-Nginx-ACN-PRD-DR
+trigger: none
+pool: "Production-UK-ACN"
+
+parameters:
+  - name: helm_chart_version
+    displayName: "Helm Chart Version"
+    type: string
+
+variables:
+  - name: AzureSubscription
+    value: "AccentureProductionSubscription"
+  - name: k8s_rg
+    value: "az-ukw-rg-yscqp"
+  - name: k8s_cluster
+    value: "az-ukw-aks-yscqp"
+  - name: k8s_release_name
+    value: "nginx-prd"
+  - name: k8s_dns_label
+    value: "az-ukw-aks-yscqp"
+  - name: ingressPublic
+    value: "false"
+  - name: ingressInternal
+    value: "true"
+  - name: helm_chart_version
+    value: ${{ parameters.helm_chart_version }}
+
+steps:
+  - template: YSCQ.IS-Install-Nginx-template.yaml

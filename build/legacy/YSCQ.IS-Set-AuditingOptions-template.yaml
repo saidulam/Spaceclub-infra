@@ -1,0 +1,24 @@
+parameters:
+  - name: ResourceGroupName
+    type: string
+  - name: SqlServerName
+    type: string
+  - name: LogAnalyticsName
+    type: string
+  - name: AnalyticsResourceGroupName
+    type: string
+
+steps:
+  - task: AzurePowerShell@5
+    displayName: "set-sql-auditing-options"
+    inputs:
+      azureSubscription: $(AzureConnectionName)
+      scriptType: filePath
+      scriptPath: "./scripts/runonce/Set-DBAuditing.ps1"
+      azurePowerShellVersion: latestVersion
+      pwsh: true
+      scriptArguments: >-
+        -ResourceGroupName ${{parameters.ResourceGroupName}}
+        -SqlServerName ${{parameters.SqlServerName}}
+        -LogAnalyticsName ${{parameters.LogAnalyticsName}}
+        -AnalyticsResourceGroupName ${{parameters.AnalyticsResourceGroupName}}

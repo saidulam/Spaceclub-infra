@@ -1,0 +1,24 @@
+name: YSCQ.IS-Install-Velero-ACN-STG
+trigger: none
+pool: "Production-UK-ACN"
+
+parameters:
+  - name: helm_chart_version
+    displayName: "Helm Chart Version"
+    type: string
+
+variables:
+  - group: Accenture-Staging-Infrastructure
+  - name: AzureSubscription
+    value: "AccentureProductionSubscription"
+  - name: k8s_rg
+    value: "az-uks-rg-yscqs"
+  - name: k8s_cluster
+    value: "az-uks-aks-yscqs"
+  - name: env_name
+    value: "acn-stg"
+  - name: helm_chart_version
+    value: ${{ parameters.helm_chart_version }}
+
+steps:
+  - template: YSCQ.IS-Install-Velero-template.yaml

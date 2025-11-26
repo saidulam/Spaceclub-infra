@@ -1,0 +1,19 @@
+name: YSCQ.IS-Install-Redis-ACN-PRD
+trigger: none
+pool: "Production-UK-ACN"
+
+variables:
+  - group: Accenture-Production-Infrastructure
+  - name: AzureSubscription
+    value: "AccentureProductionSubscription"
+  - name: k8s_rg
+    value: "az-uks-rg-yscqp"
+  - name: k8s_cluster
+    value: "az-uks-aks-yscqp"
+  - name: k8s_namespace
+    value: "yscq-production"
+  - name: env_name
+    value: "acn-prd"
+
+steps:
+  - template: YSCQ.IS-Install-Redis-template.yaml

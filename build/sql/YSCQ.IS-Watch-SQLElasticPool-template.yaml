@@ -1,0 +1,19 @@
+parameters:
+  - name: database_server_name
+    type: string
+
+steps:
+  - task: AzurePowerShell@5
+    displayName: "Monitor-SQL-Elastic-Pool"
+    inputs:
+      azureSubscription: $(AzureConnectionName)
+      scriptType: filePath
+      scriptPath: "./scripts/monitor/Watch-SQLElasticPool.ps1"
+      azurePowerShellVersion: latestVersion
+      pwsh: true
+      scriptArguments: >-
+        -DatabaseServerName ${{ parameters.database_server_name }}
+        -PrecentageToAlert 95
+        -environmentName $(k8s_env)
+        -SendgridToken $(smtp_password)
+        -email "ysc-q-monitoring@devbridge.com", "YSCQEngineering@accenture.com"

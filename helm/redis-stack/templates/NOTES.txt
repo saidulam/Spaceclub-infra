@@ -1,0 +1,25 @@
+Congratulations! Redis has been successfully deployed.
+
+To access the Redis service within the cluster, you can use the following details:
+
+Redis Service:
+  Name: {{ template "redis-stack.fullname" . }}
+  Port: 6379
+
+To connect to the Redis service from inside the cluster, use the following command:
+
+  $ redis-cli -h {{ template "redis-stack.fullname" . }} -p 6379
+
+To connect to the Redis service from outside the cluster, you can create a port-forward:
+
+  $ kubectl port-forward service/{{ template "redis-stack.fullname" . }} 6379:6379
+
+Redis Password:
+  The Redis server is configured with a password. Use the provided password during connection.
+
+IMPORTANT:
+  It is highly recommended to change the Redis password to a secure value in a production environment.
+
+For more information on how to configure and interact with Redis, refer to the Redis documentation: <https://redis.io/documentation>
+
+Enjoy using Redis!

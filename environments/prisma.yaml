@@ -1,0 +1,189 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  labels:
+    name: twistlock
+  name: twistlock
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: twistlock-view
+rules:
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles", "rolebindings", "clusterroles", "clusterrolebindings"] # Allow Defenders to list RBAC resources
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: twistlock-view-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: twistlock-view
+subjects:
+  - apiGroup:
+    kind: ServiceAccount
+    name: twistlock-service
+    namespace: twistlock
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: twistlock-secrets
+  namespace: twistlock
+type: Opaque
+data:
+  service-parameter: dE1uVnpwcjRtS25nM29zZFFmSzIwaURrSFFUOUFaRm9jSE5YQzEyUHVtdWVZSFZkYUxtWXhzMWxPSkppMXdzdDNQR0k2cktQWDdGR0VXeElvdHdkOFE9PQ==
+  defender-ca.pem: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURIRENDQWdTZ0F3SUJBZ0lRYTBuWHY4UndXY1VEb2Rrd1hUV2hEVEFOQmdrcWhraUc5dzBCQVFzRkFEQW8KTVJJd0VBWURWUVFLRXdsVWQybHpkR3h2WTJzeEVqQVFCZ05WQkFNVENWUjNhWE4wYkc5amF6QWVGdzB5TWpFeQpNVGt4TlRRNU1EQmFGdzB5TlRFeU1UZ3hOVFE1TURCYU1DZ3hFakFRQmdOVkJBb1RDVlIzYVhOMGJHOWphekVTCk1CQUdBMVVFQXhNSlZIZHBjM1JzYjJOck1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0MKQVFFQXNZOUFBbUNNY25XU0JNemNKalV6VzJ2THZTVWswMm5MN3JHcFBxaWFCWHcvbEt1QmxEZTVBY3VKTnBlMQp5UVZWTW1sQnAyNno3dzAzaUJsZm45R0lzYm5kTmpOYVlDMEdtTXhLcVpBUEk0ZlpMaXF3MURZOUt4c2tqSUszCm1hdE5iVUpkaHZKQk1QY3VjTFd2NEM0U0Y4aktFRjVxZUE2aXlJTU91VkVtVEZ0MHdWT1NNTHdualcrWk94ckMKcnpBQWxTVk42clZmaVU0UVFQNmRqWFd0alg0QWZhVmVJY09CYVkraTh2UTRUSmdFOGtKamxwblQzd0dKQi9LYgpadnNIdmZUalhFRlFNOGZDQmh2Zm9hZllTNVlwQXJJM2tWdjI2WEJLMFRjMVA1Zk1PeUlDdS9hQzlVN0xKY2x0ClV4WFZTSzc4SmJyK1l4UzlKdXpva1hzM2t3SURBUUFCbzBJd1FEQU9CZ05WSFE4QkFmOEVCQU1DQXF3d0R3WUQKVlIwVEFRSC9CQVV3QXdFQi96QWRCZ05WSFE0RUZnUVVmcGx2cE5lK1dhYVphcjd3eW80SktUeEhHeDB3RFFZSgpLb1pJaHZjTkFRRUxCUUFEZ2dFQkFHb3N4WmNVY09sSURid2NoQUZoVERaU3ZxWU9sOHI5MnFLdHI1elpESnZkCkYzR01USmlMeUIzbFV3R0RyWHE4dVI2Z2JQN3ZXaUV5QUNudmwwUFFZTHRzeVpnemlUdXpiSFZndHQ4NDE2S0wKSFhGRGp6WnJMM01LR3Jhbm00S1BoTmN3T1hPdnBCQkEzK0Q0YVk4Q1ZMOXAzUGlyZ0xHMnJTKzBONmFCOGVSQgo1SXJPak9iZ3FJOUxiampwNU96dVJyRGNMazJ5OVEvR2xUQzRNTnlmOXFTamx5Vk16YlY0a2JjWFRQOXJvNGFhCnRSalYzRHFCMk1MTlFVc1hDVHNTMnV6T3lGaWVCQytCTnN1dWZwK2lONmt1MGFmK1RGM1B1TzI5Z3cxY0w0OTUKMXVTMkJaQ3dpVWlUaG9iKzBNMG1LdVd1V01vQmRPL20rcXp6cGxxUmx0az0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+  defender-client-cert.pem: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURPekNDQWlPZ0F3SUJBZ0lRQzZQT200TVR1RzBJcG1hdkJPNEFQREFOQmdrcWhraUc5dzBCQVFzRkFEQW8KTVJJd0VBWURWUVFLRXdsVWQybHpkR3h2WTJzeEVqQVFCZ05WQkFNVENWUjNhWE4wYkc5amF6QWVGdzB5TlRBeQpNVFV5TWpReE1EQmFGdzB5T0RBeU1UVXlNalF4TURCYU1DZ3hFakFRQmdOVkJBb1RDVlIzYVhOMGJHOWphekVTCk1CQUdBMVVFQXhNSmJHOWpZV3hvYjNOME1JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBTUlJQkNnS0MKQVFFQXg1ZUhMUmZpajlvU3lRS3o1bTViWmwrbHBLYzRBOFJNVzl1SVI1V3BDdjVBa3A5WFQyaUYwMW1WUllEZApBMzRGSUswbnBUQWJKcXhlUnVhU2dmOU1mM3g2ek5pQ1kxdjhVbXNDZmF6UUcraUtiV29RN2pmZkdBREJDbE1LCjFWZzFJZllnYXhFeXE4aWY3YVVMb1h6N1FMdUFCaXNYQ0Q4WEEvWjMvMU1MWVJBNmU3cWNWRVdiNjR6Nk1EVzYKK1VjMDhpdkp4ZXhkcXlZR0hKYS9iZ2F5NFlvenJRSk9UdnFVOFZmYk05VmNDSU9RWWYzNTEyeEs1d1BoOWhXWApYMVJXVTBDbFE4TkxHN1NHTHZLeUhoUTJLOFA3RXgrT2FiSjJpZ241ZEFPdk1tM0pnV3RYMjk2N1pXWjNQeVN3CjVjZkcxWlQyblEzcW1XbXFkK256d0RkbkF3SURBUUFCbzJFd1h6QU9CZ05WSFE4QkFmOEVCQU1DQjRBd0V3WUQKVlIwbEJBd3dDZ1lJS3dZQkJRVUhBd0l3REFZRFZSMFRBUUgvQkFJd0FEQWZCZ05WSFNNRUdEQVdnQlIrbVcrawoxNzVacHBscXZ2REtqZ2twUEVjYkhUQUpCZ1VxQkFFQ0J3UUFNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUFOCklKSFBHWmxxbWNHVW1qWlFGOTI3cklENjVlK1I3VU5ORHA5TG9DWnE5eGZrWkhWNnc0aGZXZ0YrdGUwd2NNbmcKSEZBTkhyTE52eTBBWDlEM290WmdRN2tSVitVRTl0Wm4xYTJXUWJPZURTU2xhU1ZuaHBib21IZnVkc2lxU3pSYQpkN2FDRWdxSXRCWmpKTlFUbWdXQWs1bmVoaXJ6RDBGRFlHUjJrd2ZOOG11UUFXWThzNWJpVXJYT3cvbGw1dEZ2CitVWGg4L01OaXd6WUlGQWhyYWw2bFBvR1JxUFlWbnBBdHdFKzFhcEd0UnVCMDlCM0JOVEtvYUZ3K2JEQzlPVTcKY0xRb2pxaU94UUU4b3lTMVVpQU9OMWV5WVF2V2lvWWNWbUd1TS8xVitQYWdOSTFINjlEWHh5VSt4MW5EWXdKMQo5VGlMRmJaQXEyK0dtZmN0RjVRTwotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+  defender-client-key.pem: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpQcm9jLVR5cGU6IDQsRU5DUllQVEVECkRFSy1JbmZvOiBBRVMtMjU2LUNCQyxjZDE0ODg4YTA1ZmVhMWIwNTEyZmZmZjJjZjI0OWJkMAoKOTFSRjBWUW4xcWpaejdnTDdlL0FMeFRhK3ZiSFFQMTI1TWhHa0lWTVQxbXQyMStuSlhib0tqUmlrTDcwM2xCSgpaM0JxVDYya2tYcGRueUg3UEJOR2VTQ3BFNXJBaFZxc2NOLzJrQ2VEWUdzWlRpRnIwL0NnNjZUSlcxV1hqT1BTCnFWeThtaDRmSHphSExaUmFDSTNpVVBHQmhzM1VGUEJJTit3a3lidU5vd3NkVG1VUi9xcTdMTUdaUWUxRlEyb0YKczZHVzRNbzZoTUFwVk5kckJCNkdrWVQvclQrUG85NHNpQm5uV3dRY2F5ZU5mWVlpaUh5QTNWUnA3QlhJanlBUQp6SDNQRnVzcS8zT2ZXVzBRaGN0cW1wbVhYSXVqOXZhWGE0akRlWTFpSWRYNkZ4ZEJFa2tidE42RGRUYzhucjZmCjRmeWVFYnhwc211SW8weEoySjFMckV0cDBtRU9RcDlOTXg3WkhCNFhyMmVWUTkvZnA4NHdjUUxua3ErOGNzOFgKRDRUcFpoaTYrY05TcFpUYzV4YWR1aEdQQ3VzK3dHdmR6Q3RBaFZyQjIva2dOcVBIODhNSjJ1cVd0WERnNERpago4czlaWldLTjVocDZEUENkUWcxbWVsK0tNUTNBeFNMMFVhOTJrQXNnVm9hK25FTmM5YWVuYlNFczZQSEdiMDFvCnN2SWt0S1JIUnlBc2VBanBCSjZsL3l6VFZXQnNQRFQxSnI1ZkVFNEh5RFBKTjBSWEx3YjJScWs4N3ZCTHB0ZGYKNWZUcnFPcElzQmFSRnVZTFdqNCtRS2wxL3V4eTExMVBKbTluam41OGFpd01tL1lxcHBITU9COC9hR0dVeHFZMwpHNzE4dUwrRnNtV3BOWHF4bjJUMGl3REdPRnJGK2VjZ2ZKenhCRDgrZ1Vxc09ad3pGcmF0MVQzUkN0L2FROXk3CkJiQnpJbllhTFhETUVJanlTOFRhVXRXQkNWblh5SEpKRktGdU80ZkhueW5NYk4rZVdyRlB1U01tSU45U2RMeDYKS1JJcS90aGpqU2c4bytEYVg1OTlZME1tNGFWNWNSRmVpbG5JM2hZWm5BOWZZeFZDWjJGOTl3ME9GWFpPSWNoMgpKTmNrNWE5SXRwSWRJdUFkekh2d0ZSTEJKeVhZWVAwYlhaOWROaEl1WllWMFZvVmdjd2U0ZFpmcm1PUENGbVVuCnp5cjFFUVVhMm9VbnVyYUp5ZWdHcC9qMXdoVmtiY0NNWVIwQXFEQUtueEVaQzN4N2YwdGdINlplbHArRXp4Yk0KYzI1RUZ3KzlLWGE2UHZYbm5KZWRybEt6M1JPZlZlbXFIL0ljbXlSQkFKeEJabUxUUHZ3ZC9CRDVRTi9CajVGbgp2N1VFQWw1Z0NyZFY3THFCdWxyZC9pNDl5ZTRFSkZFV2JlOWhlVm1TVDAxbk9UR0hOanZ1RnowRzBIUGsvdk4wCkY3MzJDOTlGcC96eDNSWGwrSXkwbDJlWElTUzZyOTFrZTZEd3BndDF6MnA1K3kxVUFZaWtSQzlobktTcTlXN04KWVNCUE5HQVBRbzNKTjRNanI5K2RGRndWL2tZYUNzMDZmMU5mZE5DbGFRMmVOVy92UStmdW0zaG9xWEYvMisySwpJa0dHYTFoV29zeTdBbnlIR3ViN1REc2x3VjhJRkJVZitCOW51WjNoZE1TQ3Yrc0gzeFI3Smx2NVZhTld3R1BSCnIwYVF6T05sVGc1dk00enRTWm44M3lZYXhUSWdiRWZ5aG94UUY4ZUpKeU1EMWFFVGJVK3NOejJhTmdYZlZ6Mm0Kc0kzU2lyMkRHS1BlemN1VERRNGgrM3RVSWtoem1SeDhiT2J6S2FFbjJ0cGpteW15NXJNWnFjNWUxamc3ZUZWTQpmYnJPMXNDN214R1JYTzY1VVlqYUVlUFhXNk5mVzlaRE5HclI3V3FFcUFPdExlVkpBakpYRkg2VGkvSm9jWm84CnQyd3FJTHpPdURmOGhHNzJ1bG5BUXJJYjVIVm51OXI5WFR2RWx6ejdZUEkyazFvUnRXVzNHKzUwQlVPbThzM2IKeVN4eHNIQm50NzArTUUxZ2NnU3F1ZVk2d3kxNEVkZ2ZHMzZtVDRKQkhLVW5LdVpRSFVZazczRVlYcTZoSCtreQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=
+  admission-cert.pem: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURURENDQWpTZ0F3SUJBZ0lSQUxEUWIrM0w0eUdKdEVVNnVmRVhLdnd3RFFZSktvWklodmNOQVFFTEJRQXcKS0RFU01CQUdBMVVFQ2hNSlZIZHBjM1JzYjJOck1SSXdFQVlEVlFRREV3bFVkMmx6ZEd4dlkyc3dIaGNOTWpVdwpNakU1TVRRek16QXdXaGNOTWpnd01qRTVNVFF6TXpBd1dqQVVNUkl3RUFZRFZRUUtFd2xVZDJsemRHeHZZMnN3CmdnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUJBUUR5QUZkbVFzZGtRSllYdXhISVpYMHQKNkNYdko5UHdtTjE5RU0xSkZEY0pCQmE0TTdhUjhHK2xXVktEeStUNEgxQ2R6VzdjaHd6WkdRdGgreXBmVXo3dgo4K2ZaYUU5aE9USmxRNzJhKzlkaklMd0xDOHNVUVQrK1JmMUVrcjJPQWNCYUNaTDBHT0xYdVc4Y2dKQjBlUXNoClpsSFZMR29GMnFoV2RGU2Jkc0RaNElZb01mLzNtQTludm5JRVBHTTFLaTZuWXkrczBjUW1iNFVoNXllTjNsQ2MKdlN1bnhaUjEzTVlsM1BHb2lER01QVDRpeHFkUG9uN1R6ZE0wOE53YVdBUkhJeVdPWnNJNExVdkUvNDBHRzhtbApXQ1ZFK2ZqZUVlVEFES3crL2FMVWFkY2IrNThzdlkrMWVqbEp3RVovVnpyZlVnTGZJdTdDTE1UeTNJeDgwNzZsCkFnTUJBQUdqZ1lRd2dZRXdEZ1lEVlIwUEFRSC9CQVFEQWdPb01CMEdBMVVkSlFRV01CUUdDQ3NHQVFVRkJ3TUMKQmdnckJnRUZCUWNEQVRBTUJnTlZIUk1CQWY4RUFqQUFNQjhHQTFVZEl3UVlNQmFBRkg2WmI2VFh2bG1tbVdxKwo4TXFPQ1NrOFJ4c2RNQ0VHQTFVZEVRUWFNQmlDRm1SbFptVnVaR1Z5TG5SM2FYTjBiRzlqYXk1emRtTXdEUVlKCktvWklodmNOQVFFTEJRQURnZ0VCQUk5UUo4T2hicmlWQk1PSHRvS0cwTC9IRW5ZS3REOUdleEg5YmM4RGgzSFMKa1pXOGRXbXU2TnpMOTFZV09GZXFja29jOHNxV2t2K2kyRytQZ1l2WlNwb0Znbi9jMkhVVTJVYXZRa0gycXBpVgpXNnhERzByL0xVQnNrczVmQUlsWkRSRVREeGVkYUV3MWhCZVZQZk5FeEJmU2x6WmpyWStlbjFoSjNBWFk4MWNvClhOWEl6QVRLdW1GUFVuUVlnRGtac3IvR1U2eXJ3MTdMaTlYRXRyS1JIeWR2eFczMHB6ck9UYnZXekI0MzNZdy8KOHhIR3pjT1dHTUVTVllxVmo4b1MzdFZXUWNab0Q1MWs3dW8rSTUvMWhhcXUxSHpTbkRua0FwR2I3SzNrSmRtSwo3dkMwTm9FelMxRkxZYTc1SER2a2NLbzQ5Q2pBNUZRaE14SCtML2pEcHpVPQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+  admission-key.pem: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpQcm9jLVR5cGU6IDQsRU5DUllQVEVECkRFSy1JbmZvOiBBRVMtMjU2LUNCQywyZmUyMDFjYjFmZjhlZjA2ZTMxODJhZWE3YjQyOTBmMAoKQ3Q1NDJrNVdRMjBvb3ZJbTFOaE9MVjlRY28vZjlGbWF2QjIvYzM5dGo5UW9xeG9Sc3VXUU1CaXVHbHBGSHJKLwpQdlIvN1E1ZnVKUS8wZHFSUnRNWEh5SDA4SUlXaFBncmhiaktsUnJMdlkzVWw1Q2llemhXNWFNcnh1RGE1T05KCkNzSUU4SmNxVGRoQTRybzhjUXMzKzFWekUraTNqaTF5T0M4SG11VjhsZWFTWnNqbWQvRjdGVW1jMGpMUW1UeEIKTkFVb0ZVTjVSR3ZZSWVRWWNBeXZOcWgrYllhVXlIdTRnbGpRR255ZGpsSUpTdzdzblY5eTZ6YkdoNS9LZW9pbQo2R0Z3d1dIb05SS3JUZUdieFA5SHo0a3BoakdMOXU5N1lvQ29GYUZTcFpVd0ExaytuZ0Rtby93aDFnRTN6WGd2ClI0V3ZCVW93U0g5V1czK0htSHBlRVpiSTk5UkRLcXZUMlJmRTQrY1ZRUGpZcC8xRjNscytVS3V1NmNVNkdqaWsKYUdLQW5zTFJCQjVMbmVMdEpBYVJueUlhU25LbTVkRGRKZHBQaWlXT2pMZFRmNVVIOFRtMnR0VzMwL2ozRXJLTwpvZ1g5a3djaEhaSDUvSFA3Q0w2dC9jK1hyZGluVTRpSGtGdy9JMFdYTk9ielBkV3dSVTQ4S3kvaTB5ZVhSazVGCkpSSlQwaU9FRWhDWjFKQlFlMVJSelU1WGtuL0Z4ZWI2dUZGakhCZFBzSGlRbHNiWWRQanpNS0hWU2U1d1pZUEsKeFg4ZHJvU3FKN0dBVVNscHVWTEVMNlRWNmprM0VDQzVmZy9mbnBTeEN1UFo5SDhtOUZTMlVCRjE1MVdWUytNWgpBTTRpWk9KTlRTME5rRjE0QkIrbGdhYi9pWHNhZzZJVUFwMEtueXNkbDkvaThpVEN0TjE5Y2t5dGc2YmJacDlQCjQ2VVZlNVd4a05NcnA5dkEzSFhmMzFveVlQekFXTFc1N0RkV3licXJLT0tORjFCbVk0RlRMVUpUT2lLa1d6ZnMKWFpmMElpbWRkSk5taDFWdlYxZG0vaEYxSFRSNVFaVk4zSUsxbjJZSzg5U3JSQWxwOGV6TDlzTElsdThkVDNRQwpwL1RVSENiazVRd01UdysxMnJ6bVRYaG1walpIYjRjekkvN1RXY0dvaVc5dFJvbEVaQzRsbWJPSHk3elgvOXZsClh5TDZXNVMzdDU0RHhJckp3dkdpOFVqQW1KYmxUYi85UTdnT0FNWkdTc1VIQlNvWVpGeWRPV2hFakN5UGRzQkwKM3NvVlpVV0ROZll1QzNldzdTVVNQalBBeFlrSEE4RHh6ZHlQZ053SlUvc1BwalJ6SWN6S3pJbnBUaC9yQXppRApTYWdlVllORHdwM3hOUERvV1FqcUZQK2o5dGxHSWV4MVl6UGZIRVkwazhkWmpwSG51bmRxN3crV1d0dG91R05OCkpzUFA1M2Y2aTZURDVyY2lmbkcwZXhmVUZUTENmRW43L0ZRZkx3eVBzNmJhNWJ3N2FOS1BtVS85M0d2dTRtcXoKZGV1Yk51dWd1M0R6WmZJRUEzM3ZKUDg3L3VocG1rUy9qdVlnUkcraDlPRTAzQk5NTm1UQ1BoMFJiVEJscnVNdQp4V3FZcXJMQVYybWZ4eTlzRkJwNVpyTjZ5cUMrb0pEbmtKUytDZUd1cFU3d3M5RFN5L29PbGtNTlZXbjhtTnM4CkRscVhqRncrSEFwbWJHMjMwY0xYUXh1ZHJFZXprSWtjTkZKZTQyeCtuemNXN3dzdkdabUJwN20yT2VQR2VZK2MKbVRvRVVQL25uL3N0L0xyeUM1b2JpNk9yMlZxQ0hOaWNjcUxlM0pQckFPRmJVaTBkeU9sUkljUlhWZ3FzZWNRTQplNGM1dTRVK2FLS1lhcVhRWTR3Sm92eTA5NGhNOWovaHlwcFZqT2FzalAweE0xejdSYzBGZ3JKZms4b2JDbnl6CndqOUhra0lPQmFvRDJ1SEp5OTZTayt4dHQvVSs5am9yTmtJYVJqT2JIeVowNWhUVzMxeG1KTlQ3S2pORVVBMmQKRVBTRmVpWjI3SFI0L2FtYTQ2RmN0ZE5tbWZHNGNkQnZUMVNwVEYybTNRZUJoNXFNTEFUQ1N1dU1vYUVpVS9aMwotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=
+
+---
+apiVersion: v1
+kind: ServiceAccount # Service Account is used for managing security context constraints policies in Openshift (SCC)
+metadata:
+  name: twistlock-service
+  namespace: twistlock
+secrets:
+  - name: twistlock-secrets
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: twistlock-defender-ds
+  namespace: twistlock
+spec:
+  selector:
+    matchLabels:
+      app: twistlock-defender
+  template:
+    metadata:
+      annotations:
+        container.apparmor.security.beta.kubernetes.io/twistlock-defender: unconfined
+      labels:
+        app: twistlock-defender
+    spec:
+      serviceAccountName: twistlock-service
+      restartPolicy: Always
+      containers:
+        - name: twistlock-defender
+          image: registry-auth.twistlock.com/tw_ptodps66tbtnkzem0kvnmk6v0lvtaj37/twistlock/defender:defender_33_03_138
+          volumeMounts:
+            - name: data-folder
+              mountPath: "/var/lib/twistlock"
+            - name: certificates # Setting the certificates mount after data-folder since it is nested and was overridden in CRI based GKE cluster
+              mountPath: "/var/lib/twistlock/certificates"
+            - name: docker-sock-folder
+              mountPath: "/var/run"
+            - name: passwd
+              mountPath: "/etc/passwd"
+              readOnly: true
+            - name: syslog-socket
+              mountPath: "/dev/log"
+            - name: cri-data
+              mountPath: /var/lib/containerd
+            - name: cri-rke2-data
+              mountPath: /var/lib/rancher/rke2/agent/containerd
+            - name: runc-proxy-sock-folder
+              mountPath: "/run"
+          env:
+            - name: WS_ADDRESS
+              value: wss://us-east1.cloud.twistlock.com:443
+            - name: DEFENDER_TYPE
+              value: cri
+            - name: LOG_PROD
+              value: "true"
+            - name: SYSTEMD_ENABLED
+              value: "false"
+            - name: DOCKER_CLIENT_ADDRESS
+              value: "/var/run/docker.sock"
+            - name: DEFENDER_CLUSTER_ID
+              value: "7f123f49-5c9d-f105-6ed6-ef9db83c7b31"
+            - name: DEFENDER_CLUSTER_NAME_RESOLVING_METHOD
+              value: "default"
+            - name: DEFENDER_CLUSTER
+              value: ""
+            - name: MONITOR_SERVICE_ACCOUNTS
+              value: "true"
+            - name: MONITOR_ISTIO
+              value: "false"
+            - name: COLLECT_POD_LABELS
+              value: "false"
+            - name: INSTALL_BUNDLE
+              value: "eyJzZWNyZXRzIjp7fSwiZ2xvYmFsUHJveHlPcHQiOnsiaHR0cFByb3h5IjoiIiwibm9Qcm94eSI6IiIsImNhIjoiIiwidXNlciI6IiIsInBhc3N3b3JkIjp7ImVuY3J5cHRlZCI6IiJ9fSwiY3VzdG9tZXJJRCI6InVzLTItMTU4MjYyNzM5IiwiYXBpS2V5IjoiTnF5d2RGUEcwTnFLUVJYbXNtNi9IVExDY1E0azZsSUtkWEV0cXBvYzdLWTB5M1FtNUwvTW9WOFNqZUVpU09pRXVRR0dCUjJwMWhlNUtMVnpObHZOY2c9PSIsIm1pY3Jvc2VnQ29tcGF0aWJsZSI6ZmFsc2V9"
+            - name: HOST_CUSTOM_COMPLIANCE_ENABLED
+              value: "true"
+            - name: CLOUD_HOSTNAME_ENABLED
+              value: "false"
+            - name: FIPS_ENABLED
+              value: "false"
+          securityContext:
+            readOnlyRootFilesystem: true
+            privileged: false
+            capabilities:
+              add:
+                - NET_ADMIN # Required for process monitoring
+                - NET_RAW # Required for iptables (CNNF, runtime DNS, WAAS). See: https://bugzilla.redhat.com/show_bug.cgi?id=1895032
+                - SYS_ADMIN # Required for filesystem monitoring
+                - SYS_PTRACE # Required for local audit monitoring
+                - SYS_CHROOT # Required for changing mount namespace using setns
+                - MKNOD # A capability to create special files using mknod(2), used by docker-less registry scanning
+                - SETFCAP # A capability to set file capabilities, used by docker-less registry scanning
+                - IPC_LOCK # Required for perf events monitoring, allowing to ignore memory lock limits
+          resources: # See: https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/#how-pods-with-resource-requests-are-scheduled
+            limits:
+              memory: "512Mi"
+              cpu: "250m"
+            requests:
+              cpu: "100m"
+      volumes:
+        - name: certificates
+          secret:
+            secretName: twistlock-secrets
+            defaultMode: 256
+        - name: syslog-socket
+          hostPath:
+            path: "/dev/log"
+        - name: data-folder
+          hostPath:
+            path: "/var/lib/twistlock"
+        - name: passwd
+          hostPath:
+            path: "/etc/passwd"
+        - name: docker-sock-folder
+          hostPath:
+            path: "/var/run"
+        - name: cri-data
+          hostPath:
+            path: /var/lib/containerd
+        - name: cri-rke2-data
+          hostPath:
+            path: /var/lib/rancher/rke2/agent/containerd
+        - name: runc-proxy-sock-folder
+          hostPath:
+            path: "/run"
+      tolerations:
+        - effect: NoSchedule
+          key: CriticalAddonsOnly
+          operator: Exists
+      hostPID: true
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+---
+apiVersion: v1
+kind: Service # Expose the Defender as admission controller. Remark: by default, Defender will not listen on the service port
+metadata:
+  name: defender
+  namespace: twistlock
+  labels:
+    app: twistlock-defender
+spec:
+  ports:
+    - port: 443
+      targetPort: 9998
+  selector:
+    app: twistlock-defender

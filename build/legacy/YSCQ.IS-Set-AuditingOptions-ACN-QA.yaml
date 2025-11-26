@@ -1,0 +1,14 @@
+name: YSCQ.IS-Set-AuditingOptions-ACN-QA
+trigger: none
+pool: "Integration-UK-ACN"
+
+variables:
+  - group: "Accenture-QA-Infrastructure"
+
+steps:
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-uks-rg-yscqq"
+      SqlServerName: "acn-ysc-az-uks-sql01-q"
+      LogAnalyticsName: "az-uks-la-yscqq"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqq"

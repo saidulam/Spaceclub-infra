@@ -1,0 +1,47 @@
+name: YSCQ.IS-Backup-Repository-ACN
+trigger: none
+pool:
+  vmImage: "windows-2019"
+
+variables:
+  - group: Global
+  - name: az_subscription
+    value: AccentureProductionSubscription
+  - name: az_storage
+    value: acnyscazukstfstatep
+
+resources:
+  repositories:
+    - repository: app
+      type: git
+      name: YSCQ/YSCQ
+    - repository: infra
+      type: git
+      name: YSCQ/YSCQ-Infrastructure
+    - repository: e2e
+      type: git
+      name: YSCQ/YSCQ-E2E
+    - repository: cli
+      type: git
+      name: YSCQ/YSCQ-CLI
+    - repository: inbox
+      type: git
+      name: "Pheme/Pheme Inbox"
+    - repository: outbox
+      type: git
+      name: "Pheme/Pheme Outbox"
+    - repository: centaur
+      type: git
+      name: Centaur/Centaur
+    - repository: df
+      type: git
+      name: DataWarehouse/DataFactory
+    - repository: dbt
+      type: git
+      name: DataWarehouse/DataModel_DBT
+    - repository: ai
+      type: git
+      name: "Leadership and Culture AI/Leadership and Culture AI"
+
+steps:
+  - template: YSCQ.IS-Backup-Repository-template.yaml

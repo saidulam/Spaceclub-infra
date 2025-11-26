@@ -1,0 +1,20 @@
+name: YSCQ.IS-Watch-SQLElasticPool-STG
+trigger: none
+pool: "Production-UK-ACN"
+
+variables:
+  - group: Accenture-Staging-Infrastructure
+
+steps:
+  - template: YSCQ.IS-Watch-SQLElasticPool-template.yaml
+    parameters:
+      database_server_name: $(dbBase_ServerName)
+  - template: YSCQ.IS-Watch-SQLElasticPool-template.yaml
+    parameters:
+      database_server_name: $(dbBase_ServerNameAUE)
+  - template: YSCQ.IS-Watch-SQLElasticPool-template.yaml
+    parameters:
+      database_server_name: $(dbBase_ServerNameEUW)
+  - template: YSCQ.IS-Watch-SQLElasticPool-template.yaml
+    parameters:
+      database_server_name: $(dbBase_ServerNameUSE)

@@ -1,0 +1,121 @@
+name: YSCQ.IS-Add-SQL-Region-${{ parameters.environment }}
+trigger: none
+
+parameters:
+- name: environment
+  displayName: 'Which environment database is in?'
+  type: string
+  values:
+  - 'Integration'
+  - 'QA'
+  - 'Staging'
+  - 'Production'
+  - 'DR'
+  - 'DRTEST'
+
+
+- name: key
+  displayName: Region Key
+  type: string
+
+- name: name
+  displayName: Region name
+  type: string
+
+- name: serverName
+  displayName: Primary SQL server name
+  type: string
+
+- name: serverRG
+  displayName: Resource group name
+  type: string
+
+- name: replicaName
+  displayName: Replica SQL server name
+  default: 'NULL'
+  type: string
+
+- name: replicaRG
+  displayName: Replica resource group name
+  default: 'NULL'
+  type: string
+
+pool:
+  vmImage: 'ubuntu-22.04'
+
+stages:
+- stage: ${{ parameters.environment }}
+  variables:
+  - group: ${{ parameters.environment }}-Infrastructure
+  jobs:
+  - deployment: Add_SQL_Region
+    displayName: Add-SQL-Region
+    environment: generic
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - powershell: |
+             Install-Module -Name SqlServer -AllowClobber -Force
+             Import-Module -Name SqlServer -Force
+            displayName: 'install-sql-modules'
+          - powershell: |
+              $query = @"
+              --BEGIN TRAN
+
+              DECLARE @key nvarchar(100)
+              DECLARE @name nvarchar(100)
+              DECLARE @serverName nvarchar(100)
+              DECLARE @serverRG nvarchar(100)
+              DECLARE @replicaName nvarchar(100)
+              DECLARE @replicaRG nvarchar(100)
+
+              SET @key = '${{ parameters.key }}'
+              SET @name = '${{ parameters.name }}'
+              SET @serverName = '${{ parameters.serverName }}'
+              SET @serverRG = '${{ parameters.serverRG}}'
+              SET @replicaName = '${{ parameters.replicaName }}'
+              SET @replicaRG = '${{ parameters.replicaRG }}'
+
+              IF NOT EXISTS (SELECT 1 FROM administration.regions WHERE [Key] = @key)
+              INSERT INTO administration.regions (
+                [Id],
+                [Name],
+                [Key],
+                [ServerName],
+                [ServerResourceGroup],
+                [ServerReplicaName],
+                [ServerReplicaResourceGroup],
+                [CreatedOn],
+                [UpdatedOn],
+                [CreatedBy],
+                [UpdatedBy]
+              ) VALUES (
+                NEWID(),
+                  @name,
+                  @key,
+                  @serverName,
+                  @serverRG,
+                  @replicaName,
+                  @replicaRG,
+                  GETUTCDATE(),
+                  GETUTCDATE(),
+                  'Manual',
+                  'Manual'
+              )
+
+              SELECT * FROM administration.regions
+              -- DELETE FROM administration.regions WHERE [Key] = '${{ parameters.key }}'
+              --ROLLBACK
+              "@
+              
+              try{
+                $result = Invoke-SQLCmd -Serverinstance $(dbCatalog_ServerName) -Database "catalog" -ConnectionTimeout 300 -QueryTimeout 600 -Username $(dbCatalog_AdminUserName) -Password $(dbCatalog_AdminUserPassword) -Query $query
+                $result | Out-Host
+                "Records in server $(dbCatalog_ServerName) created" | Out-Host
+              }catch{
+                  Write-Error "An error occurred that could not be resolved."
+                  Write-Error $_
+                  Exit 1
+              }
+            displayName: 'insert-records'

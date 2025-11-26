@@ -1,0 +1,134 @@
+parameters:
+  - name: ENV
+    type: string
+
+stages:
+  - stage: Plan
+    jobs:
+      - job: Plan
+        steps:
+          - task: TerraformInstaller@1
+            displayName: "Terraform-install"
+            inputs:
+              terraformVersion: latest
+
+          - task: AzureCLI@2
+            displayName: "Terraform-init"
+            env:
+              ARM_USE_OIDC: true
+              TF_IN_AUTOMATION: 1
+            inputs:
+              azureSubscription: "$(AzureConnectionName)"
+              workingDirectory: "$(Build.SourcesDirectory)/terraform/acn-${{ parameters.ENV }}"
+              addSpnToEnvironment: true
+              scriptType: "pscore"
+              scriptLocation: "inlineScript"
+              inlineScript: |
+                $env:ARM_CLIENT_ID=$env:servicePrincipalId
+                $env:ARM_OIDC_TOKEN=$env:idToken
+                terraform init -backend-config="backend.azurerm.tfbackend" -input=false
+
+          - task: TerraformTaskV4@4
+            displayName: "Terraform-validate"
+            env:
+              TF_IN_AUTOMATION: 1
+            inputs:
+              provider: "azurerm"
+              command: "validate"
+              environmentServiceNameAzureRM: "$(AzureConnectionName)"
+              workingDirectory: "$(Build.SourcesDirectory)/terraform/acn-${{ parameters.ENV }}"
+
+          - task: TerraformTaskV4@4
+            displayName: "Terraform-plan"
+            env:
+              TF_IN_AUTOMATION: 1
+            inputs:
+              provider: "azurerm"
+              command: "plan"
+              commandOptions: >-
+                -var-file="acn-${{ parameters.ENV }}.tfvars"
+                -var dbadmin_password="$(dbBase_AdminUserPassword)"
+                -input=false
+                -out="TerraformPlan.tfplan"
+              environmentServiceNameAzureRM: "$(AzureConnectionName)"
+              workingDirectory: "$(Build.SourcesDirectory)/terraform/acn-${{ parameters.ENV }}"
+
+          - task: TerraformTaskV4@4
+            displayName: "Terraform-show"
+            env:
+              TF_IN_AUTOMATION: 1
+            inputs:
+              provider: "azurerm"
+              command: "show"
+              commandOptions: >-
+                "TerraformPlan.tfplan"
+                -no-color
+              environmentServiceNameAzureRM: "$(AzureConnectionName)"
+              outputTo: "file"
+              outputFormat: "default"
+              workingDirectory: "$(Build.SourcesDirectory)/terraform/acn-${{ parameters.ENV }}"
+              fileName: "$(Build.SourcesDirectory)/terraform/acn-${{ parameters.ENV }}/TerraformPlan.md"
+
+          - task: PowerShell@2
+            displayName: "Terraform-summary"
+            inputs:
+              targetType: "inline"
+              pwsh: true
+              script: |
+                $filePath = "$(Build.SourcesDirectory)/terraform/acn-${{ parameters.ENV }}/TerraformPlan.md"
+                $content = Get-Content -Path $filePath -Encoding utf8
+                $newContent = "``````$($content | Out-String)``````"
+                Set-Content -Path $filePath -Value $newContent -Encoding utf8
+                echo "##vso[task.uploadsummary]$filePath"
+
+          - task: CopyFiles@2
+            displayName: "Terraform-artifacts-prepare"
+            inputs:
+              sourceFolder: "$(Build.SourcesDirectory)/terraform/acn-${{ parameters.ENV }}"
+              contents: "TerraformPlan.*"
+              targetFolder: "$(Build.ArtifactStagingDirectory)"
+
+          - task: PublishPipelineArtifact@1
+            displayName: "Terraform-artifacts-publish"
+            inputs:
+              targetPath: "$(Build.ArtifactStagingDirectory)"
+              artifact: "TerraformPlan"
+              publishLocation: "pipeline"
+
+  - stage: Apply
+    dependsOn: Plan
+    condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), startsWith(variables['Build.SourceBranch'], 'refs/heads/hotfix'), startsWith(variables['Build.SourceBranch'], 'refs/heads/release')))
+    jobs:
+      - deployment: Apply
+        environment: "$(AzureDevOpsEnvironment)"
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: none
+                - download: none
+
+                - task: DownloadPipelineArtifact@1
+                  displayName: "Terraform-artifacts-download"
+                  inputs:
+                    buildType: "current"
+                    artifactName: "TerraformPlan"
+                    targetPath: "$(Build.SourcesDirectory)/terraform/acn-${{ parameters.ENV }}"
+
+                - task: TerraformInstaller@1
+                  displayName: "Terraform-install"
+                  inputs:
+                    terraformVersion: latest
+
+                - task: TerraformTaskV4@4
+                  displayName: "Terraform-apply"
+                  env:
+                    TF_IN_AUTOMATION: 1
+                  inputs:
+                    provider: "azurerm"
+                    command: "apply"
+                    commandOptions: >-
+                      -input=false
+                      "TerraformPlan.tfplan"
+                    environmentServiceNameAzureRM: "$(AzureConnectionName)"
+                    workingDirectory: "$(Build.SourcesDirectory)/terraform/acn-${{ parameters.ENV }}"

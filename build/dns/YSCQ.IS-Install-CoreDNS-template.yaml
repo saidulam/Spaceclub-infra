@@ -1,0 +1,86 @@
+steps:
+  - task: HelmDeploy@1
+    displayName: "Install coredns/coredns (Helm repo add)"
+    inputs:
+      azureSubscription: $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: coredns
+      command: repo
+      arguments: "add coredns https://coredns.github.io/helm"
+
+  - task: HelmDeploy@1
+    displayName: "Install coredns/coredns (Helm repo update)"
+    inputs:
+      azureSubscription: $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: coredns
+      command: repo
+      arguments: "update"
+
+  - task: PowerShell@2
+    displayName: "Prepare values for coredns/coredns"
+    inputs:
+      targetType: inline
+      script: |
+        $content = @"
+          isClusterService: false
+          replicaCount: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          serviceType: LoadBalancer
+          service:
+            externalTrafficPolicy: Local
+            annotations:
+              service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+              service.beta.kubernetes.io/azure-load-balancer-resource-group: "$(k8s_rg)"
+          rbac:
+            create: false
+          servers:
+            - zones:
+              - zone: .
+              port: 53
+              plugins:
+                - name: errors
+                - name: health
+                  configBlock: |-
+                    lameduck 5s
+                - name: ready
+                - name: prometheus
+                  parameters: 0.0.0.0:9153
+                - name: forward
+                  parameters: . 168.63.129.16
+                - name: cache
+                  parameters: 30
+                - name: loop
+                - name: reload
+                - name: loadbalance
+        "@
+        Write-Host $content
+        Add-Content values.yaml $content -Encoding utf8
+
+  - task: HelmDeploy@1
+    displayName: "Install coredns/coredns"
+    inputs:
+      azureSubscription: $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: coredns
+      useClusterAdmin: true
+      command: upgrade
+      chartType: Name
+      chartName: "coredns/coredns"
+      chartVersion: $(helm_chart_version)
+      releaseName: coredns
+      install: true
+      waitForExecution: true
+      publishPipelineMetadata: false
+      valueFile: values.yaml
+      arguments: >-
+        --create-namespace

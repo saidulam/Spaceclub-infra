@@ -1,0 +1,17 @@
+name: YSCQ.IS-Initial-Setup-ACN-INT
+trigger: none
+pool: "Integration-UK-ACN"
+
+variables:
+  - group: Accenture-Integration-Infrastructure
+  - name: skipRegions
+    value: "false"
+  - name: skipRegionEUW
+    value: "false"
+  - name: skipRegionUSE
+    value: "true"
+  - name: skipRegionAUE
+    value: "true"
+
+steps:
+  - template: YSCQ.IS-Initial-Setup-template.yaml

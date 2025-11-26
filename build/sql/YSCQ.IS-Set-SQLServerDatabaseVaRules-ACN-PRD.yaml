@@ -1,0 +1,9 @@
+name: YSCQ.IS-Set-SQLServerDatabaseVaRules-ACN-PRD
+trigger: none
+pool: "Production-UK-ACN"
+
+variables:
+  - group: Accenture-Production-Infrastructure
+
+steps:
+  - template: YSCQ.IS-Set-SQLServerDatabaseVaRules-template.yaml

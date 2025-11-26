@@ -1,0 +1,14 @@
+name: YSCQ.IS-Configure-Prisma-ACN-INT-QA
+trigger: none
+pool: "Integration-UK-ACN"
+
+variables:
+  - name: AzureSubscription
+    value: "AccentureDevelopmentSubscription"
+  - name: k8s_rg
+    value: "az-uks-rg-yscqi"
+  - name: k8s_cluster
+    value: "az-uks-aks-yscqi"
+
+steps:
+  - template: YSCQ.IS-Configure-Prisma-template.yaml

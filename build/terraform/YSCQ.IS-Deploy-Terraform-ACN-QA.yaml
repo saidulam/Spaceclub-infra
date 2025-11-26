@@ -1,0 +1,13 @@
+name: YSCQ.IS-Terraform-Deploy-ACN-QA
+trigger: none
+pool: "Integration-UK-ACN"
+
+variables:
+  - group: Accenture-QA-Infrastructure
+  - name: AzureDevOpsEnvironment
+    value: "YSCQ-Terraform-Deploy-NPD"
+
+stages:
+  - template: YSCQ.IS-Deploy-Terraform-template.yaml
+    parameters:
+      ENV: qa

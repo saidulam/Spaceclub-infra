@@ -1,0 +1,18 @@
+name: YSCQ.IS-Configure-Ingress-ACN-PRD
+trigger: none
+pool: "Production-UK-ACN"
+
+variables:
+  - name: AzureSubscription
+    value: "AccentureProductionSubscription"
+  - name: k8s_rg
+    value: "az-uks-rg-yscqp"
+  - name: k8s_cluster
+    value: "az-uks-aks-yscqp"
+  - name: namespace
+    value: "yscq-production"
+  - name: manifest_file
+    value: "k8s/acn-prd-ingress.yml"
+
+steps:
+  - template: YSCQ.IS-Configure-Ingress-template.yaml

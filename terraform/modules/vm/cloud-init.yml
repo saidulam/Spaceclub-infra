@@ -1,0 +1,18 @@
+#cloud-config
+
+# Install, update, and upgrade packages
+package_upgrade: true
+package_update: true
+packages:
+  - htop
+  - apt-transport-https
+
+# Security improvements (required by Accenture):
+# - Manual steps:
+#   Install Microsoft Defender for Endpoint (https://in.accenture.com/protectingaccenture/is-to-operations/compliance/security-tools-not-installed-and-working/mde-linux-installation/)
+#   Install Tanium Client (https://ts.accenture.com/:f:/r/sites/SOCTools-TaniumforServers/Shared%20Documents/End%20User%20Documentation%20SRV/Tanium%20for%20Server%20Files)
+#   Install Qualys Agent (https://ts.accenture.com/sites/Information_Security2/Protecting%20Accenture/Shared%20Documents/Forms/AllItems.aspx?FolderCTID=0x0120000711558DC39CB848804EDD2E969DA2ED&id=%2Fsites%2FInformation_Security2%2FProtecting%20Accenture%2FShared%20Documents%2FISTO%20Operations%2FCompliance%20Support%20Site%2FTools%2FQualys)
+#   Install Splunk Universal Forwarder (https://ts.accenture.com/:w:/r/sites/Information_Security2/Protecting%20Accenture/_layouts/15/Doc.aspx?sourcedoc=%7BD89DE820-5D39-45B4-9C50-270921C1BF1C%7D&file=Linux%20Install%20Guide.docx)
+
+# Reboot the VM after initialization is finalized
+shutdown: reboot

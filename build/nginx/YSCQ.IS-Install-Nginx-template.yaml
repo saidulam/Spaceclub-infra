@@ -1,0 +1,192 @@
+steps:
+  - task: HelmDeploy@1
+    displayName: "Install ingress-nginx (Helm repo add)"
+    inputs:
+      azureSubscription: $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: ingress
+      command: repo
+      arguments: "add ingress-nginx https://kubernetes.github.io/ingress-nginx"
+
+  - task: HelmDeploy@1
+    displayName: "Install ingress-nginx (Helm repo update)"
+    inputs:
+      azureSubscription: $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: ingress
+      command: repo
+      arguments: "update"
+
+  - task: PowerShell@2
+    displayName: "Prepare values for ingress-nginx (public)"
+    inputs:
+      targetType: inline
+      script: |
+        $content = @"
+          defaultBackend:
+            nodeSelector:
+              kubernetes.io/os: linux
+          controller:
+            kind: DaemonSet
+            replicaCount: 1
+            nodeSelector:
+              kubernetes.io/os: linux
+            electionID: $(k8s_release_name)-leader
+            ingressClassByName: true
+            ingressClassResource:
+              enabled: true
+              name: $(k8s_release_name)
+              controllerValue: k8s.io/$(k8s_release_name)
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 250m
+                memory: 128Mi
+            service:
+              enableHttp: false
+              enableHttps: true
+              externalTrafficPolicy: Local
+              annotations:
+                service.beta.kubernetes.io/azure-load-balancer-resource-group: $(k8s_rg)
+                service.beta.kubernetes.io/azure-load-balancer-health-probe-request-path: /healthz
+              external:
+                enabled: true
+              internal:
+                enabled: false
+            extraArgs:
+              default-ssl-certificate: ingress/yscq-tls
+            config:
+              keep-alive: 100
+              hsts: false
+              allow-snippet-annotations: true
+              http-snippet: |
+                map `$upstream_http_cache_control `$custom_cache_control {
+                  "~."    `$upstream_http_cache_control;
+                  default "no-store";
+                }
+                map `$upstream_http_strict_transport_security `$custom_hsts {
+                  "~."    `$upstream_http_strict_transport_security;
+                  default "max-age=31536000; includeSubDomains; preload";
+                }
+            metrics:
+              enabled: true
+            podAnnotations:
+              prometheus.io/port: "10254"
+              prometheus.io/scrape: "true"
+        "@
+        Write-Host $content
+        Add-Content values-public.yaml $content -Encoding utf8
+    condition: and(succeeded(), eq(variables['ingressPublic'], 'true'))
+
+  - task: HelmDeploy@1
+    displayName: "Install ingress-nginx (public)"
+    inputs:
+      azureSubscription: $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: ingress
+      useClusterAdmin: true
+      command: upgrade
+      chartType: Name
+      chartName: "ingress-nginx/ingress-nginx"
+      chartVersion: $(helm_chart_version)
+      releaseName: $(k8s_release_name)
+      install: true
+      waitForExecution: true
+      publishPipelineMetadata: false
+      valueFile: values-public.yaml
+      arguments: >-
+        --create-namespace
+    condition: and(succeeded(), eq(variables['ingressPublic'], 'true'))
+
+  - task: PowerShell@2
+    displayName: "Prepare values for ingress-nginx (internal)"
+    inputs:
+      targetType: inline
+      script: |
+        $content = @"
+          defaultBackend:
+            nodeSelector:
+              kubernetes.io/os: linux
+          controller:
+            kind: DaemonSet
+            replicaCount: 1
+            nodeSelector:
+              kubernetes.io/os: linux
+            electionID: $(k8s_release_name)-internal-leader
+            ingressClassByName: true
+            ingressClassResource:
+              enabled: true
+              name: $(k8s_release_name)-internal
+              controllerValue: k8s.io/$(k8s_release_name)-internal
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 250m
+                memory: 128Mi
+            service:
+              enableHttp: false
+              enableHttps: true
+              externalTrafficPolicy: Local
+              external:
+                enabled: false
+              internal:
+                enabled: true
+                externalTrafficPolicy: Local
+                annotations:
+                  service.beta.kubernetes.io/azure-load-balancer-internal: true
+                  service.beta.kubernetes.io/azure-pls-create: true
+                  service.beta.kubernetes.io/azure-pls-name: pls-$(k8s_dns_label)
+                  service.beta.kubernetes.io/azure-load-balancer-resource-group: $(k8s_rg)
+                  service.beta.kubernetes.io/azure-load-balancer-health-probe-request-path: /healthz
+            extraArgs:
+              default-ssl-certificate: ingress/yscq-tls
+            config:
+              keep-alive: 100
+              hsts: false
+              allow-snippet-annotations: true
+              http-snippet: |
+                map `$upstream_http_cache_control `$custom_cache_control {
+                  "~."    `$upstream_http_cache_control;
+                  default "no-store";
+                }
+                map `$upstream_http_strict_transport_security `$custom_hsts {
+                  "~."    `$upstream_http_strict_transport_security;
+                  default "max-age=31536000; includeSubDomains; preload";
+                }
+            metrics:
+              enabled: true
+            podAnnotations:
+              prometheus.io/port: "10254"
+              prometheus.io/scrape: "true"
+        "@
+        Write-Host $content
+        Add-Content values-internal.yaml $content -Encoding utf8
+    condition: and(succeeded(), eq(variables['ingressInternal'], 'true'))
+
+  - task: HelmDeploy@1
+    displayName: "Install ingress-nginx (internal)"
+    inputs:
+      azureSubscription: $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: ingress
+      useClusterAdmin: true
+      command: upgrade
+      chartType: Name
+      chartName: "ingress-nginx/ingress-nginx"
+      chartVersion: $(helm_chart_version)
+      releaseName: $(k8s_release_name)-internal
+      install: true
+      waitForExecution: true
+      publishPipelineMetadata: false
+      valueFile: values-internal.yaml
+      arguments: >-
+        --create-namespace
+    condition: and(succeeded(), eq(variables['ingressInternal'], 'true'))

@@ -1,0 +1,125 @@
+steps:
+  - task: PowerShell@2
+    displayName: "install-sql-modules"
+    inputs:
+      pwsh: true
+      targetType: inline
+      script: |
+        Import-Module -Name SqlServer
+
+  - task: PowerShell@2
+    displayName: "create-catalog-database-users"
+    inputs:
+      pwsh: true
+      targetType: filePath
+      filePath: "./scripts/runonce/Create-DbUsers.ps1"
+      arguments: >-
+        -serverName $(dbCatalog_ServerName)
+        -databaseName "catalog"
+        -adminName $(dbCatalog_AdminUserName)
+        -adminPassword $(dbCatalog_AdminUserPassword)
+        -appPassword $(dbCatalog_AppUserPassword)
+        -deployPassword $(dbCatalog_DeployUserPassword)
+        -appUserName $(dbCatalog_AppUserName)
+        -deployUserName $(dbCatalog_DeployUserName)
+
+  - task: PowerShell@2
+    displayName: "create-base-tenant-database-users-UKS"
+    inputs:
+      pwsh: true
+      targetType: filePath
+      filePath: "./scripts/runonce/Create-DbUsers.ps1"
+      arguments: >-
+        -serverName $(dbBase_ServerName)
+        -databaseName "base-tenant-db"
+        -adminName $(dbBase_AdminUserName)
+        -adminPassword $(dbBase_AdminUserPassword)
+        -appPassword $(dbBase_AppUserPassword)
+        -deployPassword $(dbBase_DeployUserPassword)
+        -appUserName $(dbBase_AppUserName)
+        -deployUserName $(dbBase_DeployUserName)
+
+  - task: PowerShell@2
+    displayName: "create-base-tenant-database-users-EUW"
+    inputs:
+      pwsh: true
+      targetType: filePath
+      filePath: "./scripts/runonce/Create-DbUsers.ps1"
+      arguments: >-
+        -serverName $(dbBase_ServerNameEUW)
+        -databaseName "base-tenant-db"
+        -adminName $(dbBase_AdminUserName)
+        -adminPassword $(dbBase_AdminUserPassword)
+        -appPassword $(dbBase_AppUserPassword)
+        -deployPassword $(dbBase_DeployUserPassword)
+        -appUserName $(dbBase_AppUserName)
+        -deployUserName $(dbBase_DeployUserName)
+    condition: and(succeeded(), eq(variables['skipRegions'], 'false'), eq(variables['skipRegionEUW'], 'false'))
+
+  - task: PowerShell@2
+    displayName: "create-base-tenant-database-users-USE"
+    inputs:
+      pwsh: true
+      targetType: filePath
+      filePath: "./scripts/runonce/Create-DbUsers.ps1"
+      arguments: >-
+        -serverName $(dbBase_ServerNameUSE)
+        -databaseName "base-tenant-db"
+        -adminName $(dbBase_AdminUserName)
+        -adminPassword $(dbBase_AdminUserPassword)
+        -appPassword $(dbBase_AppUserPassword)
+        -deployPassword $(dbBase_DeployUserPassword)
+        -appUserName $(dbBase_AppUserName)
+        -deployUserName $(dbBase_DeployUserName)
+    condition: and(succeeded(), eq(variables['skipRegions'], 'false'), eq(variables['skipRegionUSE'], 'false'))
+
+  - task: PowerShell@2
+    displayName: "create-base-tenant-database-users-AUE"
+    inputs:
+      pwsh: true
+      targetType: filePath
+      filePath: "./scripts/runonce/Create-DbUsers.ps1"
+      arguments: >-
+        -serverName $(dbBase_ServerNameAUE)
+        -databaseName "base-tenant-db"
+        -adminName $(dbBase_AdminUserName)
+        -adminPassword $(dbBase_AdminUserPassword)
+        -appPassword $(dbBase_AppUserPassword)
+        -deployPassword $(dbBase_DeployUserPassword)
+        -appUserName $(dbBase_AppUserName)
+        -deployUserName $(dbBase_DeployUserName)
+    condition: and(succeeded(), eq(variables['skipRegions'], 'false'), eq(variables['skipRegionAUE'], 'false'))
+
+  - task: AzurePowerShell@5
+    displayName: "add-secrets-to-KeyVault"
+    inputs:
+      azureSubscription: $(AzureConnectionName)
+      pwsh: true
+      scriptType: filePath
+      scriptPath: "./scripts/runonce/Set-AzureKeyVaultSecrets.ps1"
+      scriptArguments: >-
+        -resourceGroupName "$(app_resource_group)"
+        -catalogsqlServerHostname "$(dbCatalog_ServerName)" -catalogdatabaseName "catalog" -catalogsqlUsername "$(dbCatalog_AppUserName)" -catalogsqlPwd "$(dbCatalog_AppUserPassword)"
+        -messagingsqlServerHostname "$(dbCatalog_ServerName)" -messagingdatabaseName "catalog" -messagingsqlUsername "$(dbCatalog_AppUserName)" -messagingsqlPwd "$(dbCatalog_AppUserPassword)"
+        -tenantsqlServerHostnameUKS "$(dbBase_ServerName)" -tenantdatabaseNameUKS "base-tenant-db" -tenantsqlUsernameUKS  "$(dbBase_AppUserName)" -tenantsqlPwdUKS "$(dbBase_AppUserPassword)"
+        -tenantsqlServerHostnameEUW "$(dbBase_ServerNameEUW)" -tenantdatabaseNameEUW "base-tenant-db" -tenantsqlUsernameEUW "$(dbBase_AppUserName)" -tenantsqlPwdEUW "$(dbBase_AppUserPassword)"
+        -tenantsqlServerHostnameUSE "$(dbBase_ServerNameUSE)" -tenantdatabaseNameUSE "base-tenant-db" -tenantsqlUsernameUSE "$(dbBase_AppUserName)" -tenantsqlPwdUSE "$(dbBase_AppUserPassword)"
+        -tenantsqlServerHostnameAUE "$(dbBase_ServerNameAUE)" -tenantdatabaseNameAUE "base-tenant-db" -tenantsqlUsernameAUE "$(dbBase_AppUserName)" -tenantsqlPwdAUE "$(dbBase_AppUserPassword)"
+        -SmtpPassword "$(smtp_password)" -SmtpUsername "$(smtp_username)"
+        -DatabasePassword "$(dbCatalog_AdminUserPassword)" -DatabaseUsername "$(dbCatalog_AdminUserName)"
+        -SnowflakePassword "$(Snowflake_Password)" -SnowflakeUsername "$(Snowflake_UserName)"
+        -addCertificate "$(addCertificate)" -CertificateName "YSCQ-Certificate"
+        -secretRedisSecret "$(redisSecret)"
+        -skipRegions "$(skipRegions)"
+        -skipRegionEUW "$(skipRegionEUW)"
+        -skipRegionUSE "$(skipRegionUSE)"
+        -skipRegionAUE "$(skipRegionAUE)"
+        -googleClientId "$(google__ClientId)" -googleClientSecret "$(google__ClientSecret)"
+        -linkedInClientId "$(linkedin__ClientId)" -linkedInClientSecret "$(linkedin__ClientSecret)"
+        -microsoftClientId "$(microsoft__ClientId)" -microsoftClientSecret "$(microsoft__ClientSecret)"
+        -b2cClientId "$(b2c__ClientId)" -b2cClientSecret "$(b2c__ClientSecret)" -b2cTenant "$(b2c__Tenant)"
+        -addDuendeLicenseKey "$(addDuendeLicenseKey)" -DuendeLicenseKey "$(DuendeLicenseKey)"
+        -userAssignedIdentity "$(k8s_identity)" -termsAndConditionsSigningPassword "$(TermsAndConditionsSigning_Password)"
+        -learningJourneyApiPassword "$(LearningJourney_Api_Password)" -learningJourneyExternalStrataApiKey "$(LearningJourney_ExternalStrataApi_Key)"
+      azurePowerShellVersion: latestVersion
+      workingDirectory: scripts

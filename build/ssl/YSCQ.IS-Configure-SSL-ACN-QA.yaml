@@ -1,0 +1,23 @@
+name: YSCQ.IS-Configure-SSL-ACN-QA
+trigger: none
+pool: "Integration-UK-ACN"
+
+variables:
+  - group: Accenture-QA-Infrastructure
+  - name: AzureSubscription
+    value: "AccentureDevelopmentSubscription"
+  - name: k8s_rg
+    value: "az-uks-rg-yscqi"
+  - name: k8s_cluster
+    value: "az-uks-aks-yscqi"
+  - name: ssl_public
+    value: "acn-dev-yscq.crt"
+  - name: ssl_private
+    value: "acn-dev-yscq.key"
+  - name: ssl_pfx
+    value: "acn-dev-yscq.pfx"
+  - name: ssl_name
+    value: "yscq-tls"
+
+steps:
+  - template: YSCQ.IS-Configure-SSL-template.yaml

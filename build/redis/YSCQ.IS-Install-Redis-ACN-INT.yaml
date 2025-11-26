@@ -1,0 +1,19 @@
+name: YSCQ.IS-Install-Redis-ACN-INT
+trigger: none
+pool: "Integration-UK-ACN"
+
+variables:
+  - group: Accenture-Integration-Infrastructure
+  - name: AzureSubscription
+    value: "AccentureDevelopmentSubscription"
+  - name: k8s_rg
+    value: "az-uks-rg-yscqi"
+  - name: k8s_cluster
+    value: "az-uks-aks-yscqi"
+  - name: k8s_namespace
+    value: "yscq-integration"
+  - name: env_name
+    value: "acn-int"
+
+steps:
+  - template: YSCQ.IS-Install-Redis-template.yaml

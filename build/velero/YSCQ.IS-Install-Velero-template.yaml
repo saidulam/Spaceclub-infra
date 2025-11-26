@@ -1,0 +1,68 @@
+steps:
+  - task: CopyFiles@2
+    displayName: "Copy values file to agent"
+    inputs:
+      SourceFolder: "environments/$(env_name)"
+      Contents: "velero_values.yaml"
+      TargetFolder: "values"
+
+  - task: PowerShell@2
+    displayName: "Prepare credentials file"
+    inputs:
+      targetType: "inline"
+      script: |
+        $content = @"
+        AZURE_STORAGE_ACCOUNT_ACCESS_KEY=$(AZURE_STORAGE_ACCOUNT_ACCESS_KEY)
+        AZURE_CLOUD_NAME=AzurePublicCloud
+        "@.Replace("`r`n", "`n")
+        Add-Content credentials-velero $content -Encoding utf8 -NoNewLine
+      pwsh: true
+
+  - task: HelmDeploy@1
+    displayName: "Install velero (Helm repo add)"
+    inputs:
+      azureSubscription: $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: velero
+      command: repo
+      arguments: "add vmware-tanzu https://vmware-tanzu.github.io/helm-charts"
+
+  - task: HelmDeploy@1
+    displayName: "Install velero (Helm repo update)"
+    inputs:
+      azureSubscription: $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: velero
+      command: repo
+      arguments: "update"
+
+  - task: HelmDeploy@1
+    displayName: "Install velero"
+    inputs:
+      azureSubscription: $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: velero
+      useClusterAdmin: false
+      command: upgrade
+      chartType: Name
+      chartName: "vmware-tanzu/velero"
+      chartVersion: $(helm_chart_version)
+      releaseName: velero
+      install: true
+      waitForExecution: true
+      valueFile: "values/velero_values.yaml"
+      arguments: >-
+        --create-namespace
+        --set-file credentials.secretContents.cloud=credentials-velero
+
+  - task: DeleteFiles@1
+    displayName: "Delete values and credential files"
+    inputs:
+      SourceFolder: "."
+      Contents: |
+        values/
+        credentials-velero
+      RemoveSourceFolder: true

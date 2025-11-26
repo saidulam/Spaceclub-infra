@@ -1,0 +1,17 @@
+name: YSCQ.IS-Initial-Setup-ACN-PRD
+trigger: none
+pool: "Production-UK-ACN"
+
+variables:
+  - group: Accenture-Production-Infrastructure
+  - name: skipRegions
+    value: "false"
+  - name: skipRegionEUW
+    value: "false"
+  - name: skipRegionUSE
+    value: "false"
+  - name: skipRegionAUE
+    value: "false"
+
+steps:
+  - template: YSCQ.IS-Initial-Setup-template.yaml

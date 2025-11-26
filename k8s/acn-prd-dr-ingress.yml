@@ -1,0 +1,119 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: yscq-ingress-frontend-prd
+  namespace: yscq-production
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "30"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-buffers-number: "256"
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "8k"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Cache-Control: $custom_cache_control";
+      more_set_headers "Strict-Transport-Security: $custom_hsts";
+spec:
+  ingressClassName: nginx-prd
+  rules:
+    - host: q.ysc.com
+      http: &http_rules
+        paths:
+          - path: /()(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: yscq-frontend-prd
+                port:
+                  number: 8080
+          - path: /sso(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: yscq-identity-service-prd
+                port:
+                  number: 8080
+          - path: /admin-api(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: yscq-administration-service-prd
+                port:
+                  number: 8080
+          - path: /database(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: yscq-database-service-prd
+                port:
+                  number: 8080
+          - path: /project-api(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: yscq-project-service-prd
+                port:
+                  number: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: yscq-ingress-frontend-prd-internal
+  namespace: yscq-production
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "30"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-buffers-number: "256"
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "8k"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Cache-Control: $custom_cache_control";
+      more_set_headers "Strict-Transport-Security: $custom_hsts";
+spec:
+  ingressClassName: nginx-prd-internal
+  rules:
+    - host: q.ysc.com
+      http: &http_rules
+        paths:
+          - path: /()(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: yscq-frontend-prd
+                port:
+                  number: 8080
+          - path: /sso(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: yscq-identity-service-prd
+                port:
+                  number: 8080
+          - path: /admin-api(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: yscq-administration-service-prd
+                port:
+                  number: 8080
+          - path: /database(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: yscq-database-service-prd
+                port:
+                  number: 8080
+          - path: /project-api(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: yscq-project-service-prd
+                port:
+                  number: 8080

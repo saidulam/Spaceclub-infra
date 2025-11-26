@@ -1,0 +1,43 @@
+steps:
+  - checkout: app
+  - checkout: infra
+  - checkout: e2e
+  - checkout: cli
+  - checkout: inbox
+  - checkout: outbox
+  - checkout: centaur
+  - checkout: df
+  - checkout: dbt
+  - checkout: ai
+
+  - powershell: |
+      $date=$(Get-Date -format dd-MM-yyyy)
+      Write-Host "##vso[task.setvariable variable=CurrentDate]$date"
+    displayName: "set-filename"
+
+  - task: ArchiveFiles@2
+    displayName: "archive-repositories"
+    inputs:
+      rootFolderOrFile:
+      includeRootFolder: false
+      archiveFile: "$(CurrentDate).zip"
+      workingDirectory: $(Agent.BuildDirectory)
+
+  - task: AzureFileCopy@6
+    displayName: "upload-backup"
+    inputs:
+      SourcePath: "$(CurrentDate).zip"
+      azureSubscription: $(az_subscription)
+      Destination: AzureBlob
+      storage: $(az_storage)
+      ContainerName: repositorybackups
+
+  - task: AzureCLI@2
+    displayName: "cleanup-old-backups"
+    inputs:
+      azureSubscription: $(az_subscription)
+      scriptType: pscore
+      scriptLocation: inlineScript
+      inlineScript: |
+        $date = (get-date).Adddays(-30) | get-date -UFormat "%Y-%m-%dT%RZ"
+        az storage blob delete-batch -s repositorybackups --account-name $(az_storage) --pattern '??-??-????.zip' --if-unmodified-since $date

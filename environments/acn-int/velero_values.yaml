@@ -1,0 +1,125 @@
+initContainers:
+  - name: velero-plugin-for-microsoft-azure
+    image: velero/velero-plugin-for-microsoft-azure:v1.10.1
+    imagePullPolicy: IfNotPresent
+    volumeMounts:
+      - mountPath: /target
+        name: plugins
+
+credentials:
+  name: velero-azure-clouds
+  useSecret: true
+  secretContents:
+    cloud: |-
+      AZURE_STORAGE_ACCOUNT_ACCESS_KEY=FAKE
+      AZURE_CLOUD_NAME=AzurePublicCloud
+
+configuration:
+  backupStorageLocation:
+    - name:
+      provider: azure
+      bucket: velerobackups
+      accessMode: ReadWrite
+      config:
+        subscriptionId: f8682188-29e7-47cd-a651-d41306bc1042
+        storageAccount: acnyscazukstfstatei
+        storageAccountKeyEnvVar: AZURE_STORAGE_ACCOUNT_ACCESS_KEY
+        resourceGroup: az-uks-rg-tfstate-yscqi
+
+  volumeSnapshotLocation:
+    - name:
+      provider: azure
+      bucket: velerobackups
+      accessMode: ReadWrite
+      config:
+        subscriptionId: f8682188-29e7-47cd-a651-d41306bc1042
+        storageAccount: acnyscazukstfstatei
+        resourceGroup: az-uks-rg-tfstate-yscqi
+
+# Resource requests/limits to specify for the Velero deployment.
+# https://velero.io/docs/v1.6/customize-installation/#customize-resource-requests-and-limits
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+nodeAgent:
+  podVolumePath: /var/lib/kubelet/pods
+  privileged: false
+  # Pod priority class name to use for the node-agent daemonset. Optional.
+  priorityClassName: ""
+  # Resource requests/limits to specify for the node-agent daemonset deployment. Optional.
+  # https://velero.io/docs/v1.6/customize-installation/#customize-resource-requests-and-limits
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 250m
+      memory: 1024Mi
+
+schedules:
+  daily-qa:
+    disabled: false
+    labels:
+      env: "qa"
+    schedule: "0 5 * * *"
+    useOwnerReferencesInBackup: false
+    template:
+      includedNamespaces:
+        - "*"
+      ttl: 172h0m0s
+      excludedNamespaces:
+        - "coredns"
+        - "default"
+        - "ingress"
+        - "kube-node-lease"
+        - "kube-public"
+        - "kube-system"
+        - "twistlock"
+        - "velero"
+        - "aks-command"
+        - "yscq-integration"
+  daily-int:
+    disabled: false
+    labels:
+      env: "int"
+    schedule: "0 3 * * *"
+    useOwnerReferencesInBackup: false
+    template:
+      includedNamespaces:
+        - "*"
+      ttl: 172h0m0s
+      excludedNamespaces:
+        - "coredns"
+        - "default"
+        - "ingress"
+        - "kube-node-lease"
+        - "kube-public"
+        - "kube-system"
+        - "twistlock"
+        - "velero"
+        - "aks-command"
+        - "yscq-qa"
+  daily-ingress-twistlock:
+    disabled: false
+    labels:
+      env: "int"
+    schedule: "0 4 * * *"
+    useOwnerReferencesInBackup: false
+    template:
+      includedNamespaces:
+        - "*"
+      ttl: 172h0m0s
+      excludedNamespaces:
+        - "default"
+        - "kube-node-lease"
+        - "kube-public"
+        - "kube-system"
+        - "velero"
+        - "aks-command"
+        - "yscq-qa"
+        - "yscq-integration"

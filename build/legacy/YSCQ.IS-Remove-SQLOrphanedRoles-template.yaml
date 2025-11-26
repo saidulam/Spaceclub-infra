@@ -1,0 +1,14 @@
+steps:
+  - task: AzurePowerShell@5
+    displayName: "Remove-Orphaned-Roles-SQL"
+    inputs:
+      azureSubscription: $(AzureConnectionName)
+      scriptType: filePath
+      scriptPath: "./scripts/runonce/Remove-OrphanSQLRoles.ps1"
+      azurePowerShellVersion: latestVersion
+      pwsh: true
+      scriptArguments: >-
+        -ResourceGroupName "$(app_resource_group)"
+        -SQLUsername "$(dbBase_AdminUserName)"
+        -SQLPassword "$(dbBase_AdminUserPassword)"
+        -Drop $(Drop)

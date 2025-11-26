@@ -1,0 +1,13 @@
+name: YSCQ.IS-Terraform-Deploy-ACN-STG
+trigger: none
+pool: "Production-UK-ACN"
+
+variables:
+  - group: Accenture-Staging-Infrastructure
+  - name: AzureDevOpsEnvironment
+    value: "YSCQ-Terraform-Deploy-PRD"
+
+stages:
+  - template: YSCQ.IS-Deploy-Terraform-template.yaml
+    parameters:
+      ENV: stg

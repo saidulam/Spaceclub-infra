@@ -1,0 +1,244 @@
+name: YSCQ.IS-Calculate-DB-Diff
+
+trigger: none
+
+schedules:
+  - cron: "0 3 * * Sun"
+    displayName: "Weekly Sunday build"
+    branches:
+      include:
+        - main
+    always: true
+
+parameters:
+  - name: source
+    displayName: "Source Environment"
+    type: string
+    default: INT
+    values:
+      - INT
+      - STG
+  - name: target
+    displayName: "Target Environment"
+    type: string
+    default: STG
+    values:
+      - STG
+      - PRD
+  - name: recipients
+    displayName: "Recipient Emails"
+    type: object
+    default:
+      - rimas.luksys@accenture.com
+      - edita.maciene@accenture.com
+      - kirti.c.agarwal@accenture.com
+      - venkatesh.dasamsetti@accenture.com
+      - s.gauthami.deevena@accenture.com
+
+stages:
+  - stage: Extract
+    jobs:
+      - job: "ExtractCatalogINT"
+        displayName: "Extract Catalog Dacpac (INT)"
+        condition: or(eq('${{ parameters.source }}', 'INT'), eq('${{ parameters.target }}', 'INT'))
+        pool:
+          name: "Integration-UK-ACN"
+          demands: "sqlpackage"
+        variables:
+          - group: Accenture-Integration-Infrastructure
+        steps:
+          - template: YSCQ.IS-Calculate-DB-Diff-Extract-template.yaml
+            parameters:
+              Env: INT
+              SqlServerName: $(dbBase_ServerName)
+              SqlDatabaseName: catalog
+              SqlUserName: $(dbBase_AdminUserName)
+              SqlUserPassword: $(dbBase_AdminUserPassword)
+
+      - job: "ExtractTenantINT"
+        displayName: "Extract Tenant Dacpac (INT)"
+        condition: or(eq('${{ parameters.source }}', 'INT'), eq('${{ parameters.target }}', 'INT'))
+        pool:
+          name: "Integration-UK-ACN"
+          demands: "sqlpackage"
+        variables:
+          - group: Accenture-Integration-Infrastructure
+        steps:
+          - template: YSCQ.IS-Calculate-DB-Diff-Extract-template.yaml
+            parameters:
+              Env: INT
+              SqlServerName: $(dbBase_ServerName)
+              SqlDatabaseName: base-tenant-db
+              SqlUserName: $(dbBase_AdminUserName)
+              SqlUserPassword: $(dbBase_AdminUserPassword)
+
+      - job: "ExtractCatalogSTG"
+        displayName: "Extract Catalog Dacpac (STG)"
+        condition: or(eq('${{ parameters.source }}', 'STG'), eq('${{ parameters.target }}', 'STG'))
+        pool:
+          name: "Production-UK-ACN"
+          demands: "sqlpackage"
+        variables:
+          - group: Accenture-Staging-Infrastructure
+        steps:
+          - template: YSCQ.IS-Calculate-DB-Diff-Extract-template.yaml
+            parameters:
+              Env: STG
+              SqlServerName: $(dbBase_ServerName)
+              SqlDatabaseName: catalog
+              SqlUserName: $(dbBase_AdminUserName)
+              SqlUserPassword: $(dbBase_AdminUserPassword)
+
+      - job: "ExtractTenantSTG"
+        displayName: "Extract Tenant Dacpac (STG)"
+        condition: or(eq('${{ parameters.source }}', 'STG'), eq('${{ parameters.target }}', 'STG'))
+        pool:
+          name: "Production-UK-ACN"
+          demands: "sqlpackage"
+        variables:
+          - group: Accenture-Staging-Infrastructure
+        steps:
+          - template: YSCQ.IS-Calculate-DB-Diff-Extract-template.yaml
+            parameters:
+              Env: STG
+              SqlServerName: $(dbBase_ServerName)
+              SqlDatabaseName: base-tenant-db
+              SqlUserName: $(dbBase_AdminUserName)
+              SqlUserPassword: $(dbBase_AdminUserPassword)
+
+      - job: "ExtractCatalogPRD"
+        displayName: "Extract Catalog Dacpac (PRD)"
+        condition: or(eq('${{ parameters.source }}', 'PRD'), eq('${{ parameters.target }}', 'PRD'))
+        pool:
+          name: "Production-UK-ACN"
+          demands: "sqlpackage"
+        variables:
+          - group: Accenture-Production-Infrastructure
+        steps:
+          - template: YSCQ.IS-Calculate-DB-Diff-Extract-template.yaml
+            parameters:
+              Env: PRD
+              SqlServerName: $(dbBase_ServerName)
+              SqlDatabaseName: catalog
+              SqlUserName: $(dbBase_AdminUserName)
+              SqlUserPassword: $(dbBase_AdminUserPassword)
+
+      - job: "ExtractTenantPRD"
+        displayName: "Extract Tenant Dacpac (PRD)"
+        condition: or(eq('${{ parameters.source }}', 'PRD'), eq('${{ parameters.target }}', 'PRD'))
+        pool:
+          name: "Production-UK-ACN"
+          demands: "sqlpackage"
+        variables:
+          - group: Accenture-Production-Infrastructure
+        steps:
+          - template: YSCQ.IS-Calculate-DB-Diff-Extract-template.yaml
+            parameters:
+              Env: PRD
+              SqlServerName: $(dbBase_ServerName)
+              SqlDatabaseName: base-tenant-db
+              SqlUserName: $(dbBase_AdminUserName)
+              SqlUserPassword: $(dbBase_AdminUserPassword)
+
+  - stage: Report
+    dependsOn: Extract
+    condition: succeeded()
+    jobs:
+      - job: "GenerateDiffs"
+        displayName: "Generate Dacpac Diffs"
+        pool:
+          name: "Production-UK-ACN"
+          demands: "sqlpackage"
+        variables:
+          - group: Accenture-Staging-Infrastructure
+        steps:
+          - download: current
+            artifact: "${{ parameters.source }}.catalog"
+          - download: current
+            artifact: "${{ parameters.source }}.base-tenant-db"
+          - download: current
+            artifact: "${{ parameters.target }}.catalog"
+          - download: current
+            artifact: "${{ parameters.target }}.base-tenant-db"
+          - template: YSCQ.IS-Calculate-DB-Diff-Report-template.yaml
+            parameters:
+              SourceDacpac: "$(Pipeline.Workspace)/${{ parameters.source }}.catalog/${{ parameters.source }}.catalog.dacpac"
+              TargetDacpac: "$(Pipeline.Workspace)/${{ parameters.target }}.catalog/${{ parameters.target }}.catalog.dacpac"
+              DatabaseName: Catalog
+              OutputPath: "$(Pipeline.Workspace)/${{ parameters.source }}-${{ parameters.target }}.catalog"
+          - template: YSCQ.IS-Calculate-DB-Diff-Report-template.yaml
+            parameters:
+              SourceDacpac: "$(Pipeline.Workspace)/${{ parameters.source }}.base-tenant-db/${{ parameters.source }}.base-tenant-db.dacpac"
+              TargetDacpac: "$(Pipeline.Workspace)/${{ parameters.target }}.base-tenant-db/${{ parameters.target }}.base-tenant-db.dacpac"
+              DatabaseName: Tenant
+              OutputPath: "$(Pipeline.Workspace)/${{ parameters.source }}-${{ parameters.target }}.tenant"
+          - task: PowerShell@2
+            name: "EmailResults"
+            inputs:
+              targetType: "inline"
+              pwsh: true
+              script: |
+                $recipients = '${{ convertToJson(parameters.recipients) }}' | ConvertFrom-Json
+                $recipientsJson = $recipients | ForEach-Object { @{ 'email' = $_ } }
+                $payload = @{
+                    "from" = @{
+                        "email" = "noreply@q.ysc.com"
+                        "name"  = "Integration No-Reply"
+                    }
+                    "personalizations" = @(
+                        @{
+                            "to" = $recipientsJson
+                        }
+                    )
+                    "content" = @(
+                        @{
+                            "type" = "text/plain"
+                            "value" = "Please find attached YSCQ DB diff report for ${{ parameters.source }}->${{ parameters.target }}."
+                        }
+                    )
+                    "subject" = "YSCQ DB Diff Report (${{ parameters.source }}->${{ parameters.target }})"
+                    "attachments" = @(
+                        @{
+                            "type" = "application/octet-stream"
+                            "disposition" = "attachment"
+                            "content" = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes("$(Pipeline.Workspace)/${{ parameters.source }}-${{ parameters.target }}.catalog.xml"))
+                            "filename" = "${{ parameters.source }}-${{ parameters.target }}.catalog.xml"
+                        },
+                        @{
+                            "type" = "application/octet-stream"
+                            "disposition" = "attachment"
+                            "content" = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes("$(Pipeline.Workspace)/${{ parameters.source }}-${{ parameters.target }}.catalog.sql"))
+                            "filename" = "${{ parameters.source }}-${{ parameters.target }}.catalog.sql"
+                        },
+                        @{
+                            "type" = "application/octet-stream"
+                            "disposition" = "attachment"
+                            "content" = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes("$(Pipeline.Workspace)/${{ parameters.source }}-${{ parameters.target }}.tenant.xml"))
+                            "filename" = "${{ parameters.source }}-${{ parameters.target }}.tenant.xml"
+                        },
+                        @{
+                            "type" = "application/octet-stream"
+                            "disposition" = "attachment"
+                            "content" = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes("$(Pipeline.Workspace)/${{ parameters.source }}-${{ parameters.target }}.tenant.sql"))
+                            "filename" = "${{ parameters.source }}-${{ parameters.target }}.tenant.sql"
+                        }
+                    )
+                }
+                $payloadJson = $payload | ConvertTo-Json -Depth 4
+                $headers = @{
+                    "authorization" = "Bearer $(smtp_password)"
+                }
+                $parameters = @{
+                    Uri                = "https://api.sendgrid.com/v3/mail/send"
+                    Method             = "POST"
+                    ContentType        = "application/json"
+                    Headers            = $headers
+                    Body               = $payloadJson
+                    StatusCodeVariable = 'statusCode'
+                }
+                Invoke-RestMethod @parameters
+                if ($statusCode -eq 202) {
+                    Write-Host "Email sent successfully."
+                } else {
+                    Write-Error "Failed to send email. Response code: $($statusCode)"
+                }

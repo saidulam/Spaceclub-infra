@@ -1,0 +1,6 @@
+tenant_id            = "e0793d39-0939-496d-b129-198edd916feb"
+subscription_id      = "f8682188-29e7-47cd-a651-d41306bc1042"
+resource_group_name  = "az-uks-rg-tfstate-yscqq"
+storage_account_name = "acnyscazukstfstateq"
+container_name       = "tfstate"
+key                  = "acn-qa.tfstate"

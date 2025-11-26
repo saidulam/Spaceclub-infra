@@ -1,0 +1,31 @@
+parameters:
+  - name: Env
+    type: string
+  - name: SqlServerName
+    type: string
+  - name: SqlDatabaseName
+    type: string
+  - name: SqlUserName
+    type: string
+  - name: SqlUserPassword
+    type: string
+
+steps:
+  - task: CmdLine@1
+    name: ExtractDacpac
+    displayName: "Extract Dacpac from SQL Database"
+    inputs:
+      filename: 'C:\Program Files\Microsoft SQL Server\160\DAC\bin\SqlPackage.exe'
+      arguments: >-
+        /Action:Extract
+        /SourceServerName:"${{ parameters.SqlServerName }}"
+        /SourceDatabaseName:"${{ parameters.SqlDatabaseName }}"
+        /SourceUser:"${{ parameters.SqlUserName }}"
+        /SourcePassword:"${{ parameters.SqlUserPassword }}"
+        /TargetFile:"$(Build.ArtifactStagingDirectory)/${{ parameters.Env }}.${{ parameters.SqlDatabaseName }}.dacpac"
+        /p:ExtractAllTableData=False
+        /p:VerifyExtraction=True
+
+  - publish: "$(Build.ArtifactStagingDirectory)"
+    displayName: "Publish Dacpac Artifact"
+    artifact: "${{ parameters.Env }}.${{ parameters.SqlDatabaseName }}"

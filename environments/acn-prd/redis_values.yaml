@@ -1,0 +1,12 @@
+redisCmd: "--requirepass"
+redisPassword: "password"
+namespace: yscq-production
+deploymentName: redis-prd
+serviceName: redis
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi

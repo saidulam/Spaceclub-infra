@@ -1,0 +1,11 @@
+steps:
+  - task: KubernetesManifest@1
+    displayName: Deploy
+    inputs:
+      connectionType: azureResourceManager
+      azureSubscriptionConnection: $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: $(namespace)
+      useClusterAdmin: true
+      manifests: $(manifest_file)

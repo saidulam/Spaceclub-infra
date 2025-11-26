@@ -1,0 +1,18 @@
+name: YSCQ.IS-Configure-Ingress-ACN-INT
+trigger: none
+pool: "Integration-UK-ACN"
+
+variables:
+  - name: AzureSubscription
+    value: "AccentureDevelopmentSubscription"
+  - name: k8s_rg
+    value: "az-uks-rg-yscqi"
+  - name: k8s_cluster
+    value: "az-uks-aks-yscqi"
+  - name: namespace
+    value: "yscq-integration"
+  - name: manifest_file
+    value: "k8s/acn-int-ingress.yml"
+
+steps:
+  - template: YSCQ.IS-Configure-Ingress-template.yaml

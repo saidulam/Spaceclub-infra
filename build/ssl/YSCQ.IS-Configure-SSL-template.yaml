@@ -1,0 +1,63 @@
+parameters:
+  - name: SkipKeyVault
+    type: boolean
+    default: false
+
+steps:
+  - task: DownloadSecureFile@1
+    displayName: "download-public-key"
+    inputs:
+      secureFile: $(ssl_public)
+
+  - task: DownloadSecureFile@1
+    displayName: "download-private-key"
+    inputs:
+      secureFile: $(ssl_private)
+
+  - task: DownloadSecureFile@1
+    displayName: "download-pfx"
+    inputs:
+      secureFile: $(ssl_pfx)
+
+  - task: Kubernetes@1
+    displayName: "delete-k8s-tls-object"
+    inputs:
+      connectionType: "Azure Resource Manager"
+      azureSubscriptionEndpoint : $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: ingress
+      useClusterAdmin: true
+      command: delete
+      arguments: "secret $(ssl_name) --ignore-not-found"
+      forceUpdate: false
+      workingDirectory: "$(Agent.TempDirectory)"
+      outputFormat: yaml
+
+  - task: Kubernetes@1
+    displayName: "create-k8s-tls-object"
+    inputs:
+      connectionType: "Azure Resource Manager"
+      azureSubscriptionEndpoint : $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: ingress
+      useClusterAdmin: true
+      command: create
+      arguments: "secret tls $(ssl_name) --cert $(ssl_public) --key $(ssl_private)"
+      forceUpdate: false
+      workingDirectory: "$(Agent.TempDirectory)"
+      outputFormat: yaml
+
+  - task: AzurePowerShell@5
+    displayName: "add-tls-to-keyvault"
+    inputs:
+      azureSubscription: $(AzureSubscription)
+      scriptType: InlineScript
+      Inline: |
+        $keyVault = Get-AzKeyVault -ResourceGroupName $(app_resource_group)
+        Import-AzKeyVaultCertificate -VaultName $keyVault.VaultName -Name $(ssl_name) -FilePath "$(Agent.TempDirectory)/$(ssl_pfx)"
+        Get-AzKeyVaultCertificate -VaultName $keyVault.VaultName
+      azurePowerShellVersion: LatestVersion
+      pwsh: true
+    condition: eq(${{ parameters.SkipKeyVault }}, false)

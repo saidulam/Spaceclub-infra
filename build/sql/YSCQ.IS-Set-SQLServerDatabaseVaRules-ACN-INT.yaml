@@ -1,0 +1,9 @@
+name: YSCQ.IS-Set-SQLServerDatabaseVaRules-ACN-INT
+trigger: none
+pool: "Integration-UK-ACN"
+
+variables:
+  - group: "Accenture-Integration-Infrastructure"
+
+steps:
+  - template: YSCQ.IS-Set-SQLServerDatabaseVaRules-template.yaml

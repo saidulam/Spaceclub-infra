@@ -1,0 +1,13 @@
+steps:
+  - task: AzurePowerShell@5
+    displayName: "Set-SQLServerDatabase-VaRules"
+    inputs:
+      azureSubscription: $(AzureConnectionName)
+      scriptType: filePath
+      scriptPath: "./scripts/runonce/Set-SQLServerDatabaseVABaseline.ps1"
+      azurePowerShellVersion: latestVersion
+      pwsh: true
+      scriptArguments: >-
+        -SQLUsername "$(dbBase_AdminUserName)"
+        -SQLPassword "$(dbBase_AdminUserPassword)"
+        -Environment "$(DOTNET_ENVIRONMENT)"

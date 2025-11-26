@@ -1,0 +1,11 @@
+name: YSCQ.IS-Remove-SQLOrphanedRoles-ACN-PRD
+trigger: none
+pool: "Production-UK-ACN"
+
+variables:
+  - group: Accenture-Production-Infrastructure
+  - name: "Drop"
+    value: "$false"
+
+steps:
+  - template: YSCQ.IS-Remove-SQLOrphanedRoles-template.yaml

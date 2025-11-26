@@ -1,0 +1,33 @@
+steps:
+  - task: CopyFiles@2
+    displayName: "Copy values file to agent"
+    inputs:
+      SourceFolder: "environments/$(env_name)"
+      Contents: "redis_values.yaml"
+      TargetFolder: "$(Build.ArtifactStagingDirectory)/values"
+
+  - task: HelmDeploy@1
+    displayName: "install-redis-stack"
+    inputs:
+      azureSubscription: $(AzureSubscription)
+      azureResourceGroup: $(k8s_rg)
+      kubernetesCluster: $(k8s_cluster)
+      namespace: $(k8s_namespace)
+      useClusterAdmin: true
+      command: upgrade
+      chartType: FilePath
+      chartPath: "helm/redis-stack"
+      releaseName: redis-stack
+      valueFile: "$(Build.ArtifactStagingDirectory)/values/redis_values.yaml"
+      arguments: >-
+        --install
+        --create-namespace
+        --set redisPassword=$(redisSecret)
+
+  - task: DeleteFiles@1
+    displayName: "Delete values and credentials files"
+    inputs:
+      SourceFolder: "$(Build.ArtifactStagingDirectory)"
+      Contents: |
+        values/
+      RemoveSourceFolder: true

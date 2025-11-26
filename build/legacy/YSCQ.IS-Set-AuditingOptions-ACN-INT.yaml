@@ -1,0 +1,35 @@
+name: YSCQ.IS-Set-AuditingOptions-ACN-INT
+trigger: none
+pool: "Integration-UK-ACN"
+
+variables:
+  - group: "Accenture-Integration-Infrastructure"
+
+steps:
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-uks-rg-yscqi"
+      SqlServerName: "acn-ysc-az-uks-sql01-i"
+      LogAnalyticsName: "az-uks-la-yscqi"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqi"
+
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-ukw-rg-yscqi"
+      SqlServerName: "acn-ysc-az-ukw-sql01-i"
+      LogAnalyticsName: "az-uks-la-yscqi"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqi"
+
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-euw-rg-yscqi"
+      SqlServerName: "acn-ysc-az-euw-sql01-i"
+      LogAnalyticsName: "az-uks-la-yscqi"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqi"
+
+  - template: YSCQ.IS-Set-AuditingOptions-template.yaml
+    parameters:
+      ResourceGroupName: "az-eun-rg-yscqi"
+      SqlServerName: "acn-ysc-az-eun-sql01-i"
+      LogAnalyticsName: "az-uks-la-yscqi"
+      AnalyticsResourceGroupName: "az-uks-rg-yscqi"
